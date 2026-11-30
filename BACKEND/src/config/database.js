@@ -1,46 +1,32 @@
 // ============================================================
-// CONFIGURAÇÃO DO BANCO DE DADOS PostgreSQL COM DOTENV
+// CONFIGURAÇÃO DO BANCO DE DADOS PostgreSQL (Supabase / Local)
 // ============================================================
-
-// Importar dotenv e carregar variáveis do arquivo .env
 require('dotenv').config();
-
-// Importar o Pool do PostgreSQL
 const { Pool } = require('pg');
 
-// ============================================================
-// CONFIGURAR O POOL DE CONEXÕES
-// Agora usando variáveis de ambiente do arquivo .env
-// ============================================================
+const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+const connectionString = process.env.DATABASE_URL;
 
-const pool = new Pool({
-  // process.env.NOME_VARIAVEL busca no arquivo .env
-  user: process.env.DB_USER,           // Lê DB_USER do .env
-  host: process.env.DB_HOST,           // Lê DB_HOST do .env
-  database: process.env.DB_NAME,       // Lê DB_NAME do .env
-  password: process.env.DB_PASSWORD,   // Lê DB_PASSWORD do .env
-  port: parseInt(process.env.DB_PORT), // Lê DB_PORT e converte para número
+const pool = connectionString
+  ? new Pool({
+      connectionString,
+      ssl: {
+        rejectUnauthorized: false, // Necessário para conexão SSL com Supabase
+      },
+      max: isProduction ? 5 : 10,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 10000,
+    })
+  : new Pool({
+      user: process.env.DB_USER,
+      host: process.env.DB_HOST,
+      database: process.env.DB_NAME,
+      password: process.env.DB_PASSWORD,
+      port: parseInt(process.env.DB_PORT || '5432', 10),
+    });
+
+pool.on('error', (err) => {
+  console.error('❌ Erro inesperado no pool PostgreSQL:', err.message);
 });
-
-// ============================================================
-// TESTAR CONEXÃO
-// ============================================================
-
-pool.connect((erro, client, release) => {
-  if (erro) {
-    console.error('❌ Erro ao conectar ao PostgreSQL:', erro.message);
-    console.error('💡 Verifique suas credenciais no arquivo .env');
-  } else {
-    console.log('✅ Conectado ao PostgreSQL!');
-    console.log(`📊 Banco: ${process.env.DB_NAME}`);
-    console.log(`🏠 Host: ${process.env.DB_HOST}:${process.env.DB_PORT}`);
-    release();  // Devolver a conexão ao pool
-  }
-});
-
-
-// ============================================================
-// EXPORTAR O POOL
-// ============================================================
 
 module.exports = pool;

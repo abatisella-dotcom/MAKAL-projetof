@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './Quest.module.css';
-
-const API = 'http://localhost:3050';
+import { API_URL as API } from '../../config/api';
 
 function Quest() {
   const [perguntas, setPerguntas] = useState([]);
