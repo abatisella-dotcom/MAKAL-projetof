@@ -37,7 +37,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 // ROTA DE LOGIN (Supabase usuario + fallback .env)
 // ============================================================
 app.post('/login', async (req, res) => {
-    const { username, password } = req.body;
+    const { username: rawUsername, password: rawPassword } = req.body;
+    const username = rawUsername ? String(rawUsername).trim() : '';
+    const password = rawPassword ? String(rawPassword).trim() : '';
 
     if (!username || !password) {
         return res.status(400).json({ auth: false, message: 'Usuário e senha são obrigatórios!' });
@@ -62,8 +64,8 @@ app.post('/login', async (req, res) => {
         }
 
         // 2. Fallback com variáveis de ambiente (.env / Vercel)
-        const usuarioCorreto = process.env.AUTH_USER || 'admin';
-        const senhaCorreta = process.env.AUTH_PASSWORD || '123';
+        const usuarioCorreto = (process.env.AUTH_USER || 'admin').trim();
+        const senhaCorreta = (process.env.AUTH_PASSWORD || '123').trim();
 
         if (username.toLowerCase() === usuarioCorreto.toLowerCase() && password === senhaCorreta) {
             const token = jwt.sign({ username, role: 'admin' }, SEGREDO, { expiresIn: '2h' });
