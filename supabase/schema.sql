@@ -59,3 +59,69 @@ CREATE INDEX IF NOT EXISTS idx_pergunta_vest ON pergunta(id_vest);
 CREATE INDEX IF NOT EXISTS idx_resposta_pergunta ON resposta(id_pergunta);
 CREATE INDEX IF NOT EXISTS idx_infoad_pergunta ON infoad(id_pergunta);
 CREATE INDEX IF NOT EXISTS idx_vestibular_ano ON vestibular(ano_prova);
+-- ============================================================
+-- VIEWS UTILIZADAS PELA API
+-- ============================================================
+CREATE OR REPLACE VIEW viewcompleta AS
+SELECT
+    p.id_pergunta,
+    p.enunciado,
+    p.dificuldade,
+    p.id_conteudo,
+    c.nome_conteudo,
+    p.id_vest,
+    v.nome_vest,
+    v.ano_prova,
+    r.id_resposta,
+    r.comentario,
+    r.material_apoio,
+    i.id_infoad,
+    i.bncc,
+    i.rel_enem
+FROM pergunta p
+LEFT JOIN conteudo c ON p.id_conteudo = c.id_conteudo
+LEFT JOIN vestibular v ON p.id_vest = v.id_vest
+LEFT JOIN resposta r ON p.id_pergunta = r.id_pergunta
+LEFT JOIN infoad i ON p.id_pergunta = i.id_pergunta
+ORDER BY p.id_pergunta DESC;
+
+CREATE OR REPLACE VIEW perguntaanoview AS
+SELECT
+    p.id_pergunta,
+    p.enunciado,
+    p.dificuldade,
+    v.nome_vest,
+    v.ano_prova
+FROM pergunta p
+JOIN vestibular v ON p.id_vest = v.id_vest;
+
+CREATE OR REPLACE VIEW buscaporconteudo AS
+SELECT
+    p.id_pergunta,
+    p.enunciado,
+    p.dificuldade,
+    c.id_conteudo,
+    c.nome_conteudo
+FROM pergunta p
+JOIN conteudo c ON p.id_conteudo = c.id_conteudo;
+
+CREATE OR REPLACE VIEW buscaporvest AS
+SELECT
+    p.id_pergunta,
+    p.enunciado,
+    p.dificuldade,
+    v.id_vest,
+    v.nome_vest,
+    v.ano_prova
+FROM pergunta p
+JOIN vestibular v ON p.id_vest = v.id_vest;
+
+CREATE OR REPLACE VIEW infoadview AS
+SELECT
+    i.id_infoad,
+    i.bncc,
+    i.rel_enem,
+    p.id_pergunta,
+    p.enunciado
+FROM infoad i
+JOIN pergunta p ON i.id_pergunta = p.id_pergunta;
