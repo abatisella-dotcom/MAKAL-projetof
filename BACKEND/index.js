@@ -39,8 +39,8 @@ app.post('/login', (req, res) => {
     }
 
     // Pega as credenciais corretas do arquivo .env
-    const usuarioCorreto = process.env.AUTH_USER;
-    const senhaCorreta = process.env.AUTH_PASSWORD;
+    const usuarioCorreto = process.env.AUTH_USER ;
+    const senhaCorreta = process.env.AUTH_PASSWORD ;
 
     // Compara diretamente sem usar nenhum array
     if (username.toLowerCase() === usuarioCorreto.toLowerCase() && password === senhaCorreta) {
@@ -92,3 +92,29 @@ app.get('/api-status', (req, res) => {
 app.listen(PORT, () => {
     console.log(`Servidor rodando em http://localhost:${PORT} 🚀`);
 });
+
+
+function BoasVindas() {
+  return <h1>Olá, seja bem-vindo!</h1>;
+}
+
+export default BoasVindas;
+
+
+
+
+
+
+function Botao() {
+  return <button>Enviar</button>;
+}
+
+function App() {
+  return (
+    <>
+      <Botao />
+      <Botao />
+      <Botao />
+    </>
+  );
+}
