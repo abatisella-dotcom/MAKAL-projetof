@@ -1,4 +1,4 @@
--- ============================================================
+============================================================
 -- MAKAL Searching (Hub do Conhecimento) - Schema PostgreSQL / Supabase
 -- ============================================================
 
@@ -59,6 +59,7 @@ CREATE INDEX IF NOT EXISTS idx_pergunta_vest ON pergunta(id_vest);
 CREATE INDEX IF NOT EXISTS idx_resposta_pergunta ON resposta(id_pergunta);
 CREATE INDEX IF NOT EXISTS idx_infoad_pergunta ON infoad(id_pergunta);
 CREATE INDEX IF NOT EXISTS idx_vestibular_ano ON vestibular(ano_prova);
+
 -- ============================================================
 -- VIEWS UTILIZADAS PELA API
 -- ============================================================
@@ -125,3 +126,39 @@ SELECT
     p.enunciado
 FROM infoad i
 JOIN pergunta p ON i.id_pergunta = p.id_pergunta;
+
+-- ============================================================
+-- SEGURANÇA: ROW LEVEL SECURITY (RLS)
+-- ============================================================
+ALTER TABLE usuario ENABLE ROW LEVEL SECURITY;
+ALTER TABLE conteudo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE vestibular ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pergunta ENABLE ROW LEVEL SECURITY;
+ALTER TABLE resposta ENABLE ROW LEVEL SECURITY;
+ALTER TABLE infoad ENABLE ROW LEVEL SECURITY;
+
+-- Políticas de leitura pública para conteúdos educacionais (via API / PostgREST)
+DROP POLICY IF EXISTS "Leitura publica conteudo" ON conteudo;
+CREATE POLICY "Leitura publica conteudo" ON conteudo FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Leitura publica vestibular" ON vestibular;
+CREATE POLICY "Leitura publica vestibular" ON vestibular FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Leitura publica pergunta" ON pergunta;
+CREATE POLICY "Leitura publica pergunta" ON pergunta FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Leitura publica resposta" ON resposta;
+CREATE POLICY "Leitura publica resposta" ON resposta FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Leitura publica infoad" ON infoad;
+CREATE POLICY "Leitura publica infoad" ON infoad FOR SELECT USING (true);
+
+-- Escrita controlada: apenas via backend (postgres/service_role ignora RLS) ou usuários autenticados
+DROP POLICY IF EXISTS "Escrita autenticada pergunta" ON pergunta;
+CREATE POLICY "Escrita autenticada pergunta" ON pergunta FOR ALL USING (auth.role() = 'authenticated');
+
+-- Concessão de permissões de leitura/escrita para a API PostgREST e papéis
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL ROUTINES IN SCHEMA public TO anon, authenticated, service_role;
