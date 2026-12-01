@@ -51,3 +51,11 @@ CREATE TABLE IF NOT EXISTS infoad (
     id_pergunta INTEGER NOT NULL REFERENCES pergunta(id_pergunta) ON DELETE CASCADE
 );
 
+-- ============================================================
+-- ÍNDICES PARA PERFORMANCE
+-- ============================================================
+CREATE INDEX IF NOT EXISTS idx_pergunta_conteudo ON pergunta(id_conteudo);
+CREATE INDEX IF NOT EXISTS idx_pergunta_vest ON pergunta(id_vest);
+CREATE INDEX IF NOT EXISTS idx_resposta_pergunta ON resposta(id_pergunta);
+CREATE INDEX IF NOT EXISTS idx_infoad_pergunta ON infoad(id_pergunta);
+CREATE INDEX IF NOT EXISTS idx_vestibular_ano ON vestibular(ano_prova);
