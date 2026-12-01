@@ -41,14 +41,8 @@ app.post('/login', (req, res) => {
         return res.status(400).json({ auth: false, message: 'Usuário e senha são obrigatórios!' });
     }
 
-
-    // Pega as credenciais corretas do arquivo .env e aplica trim
-    const usuarioCorreto = (process.env.AUTH_USER || 'admin').trim();
-    const senhaCorreta = (process.env.AUTH_PASSWORD || '123').trim();
-
-    // Pega as credenciais corretas do arquivo .env
-    const usuarioCorreto = process.env.AUTH_USER;
-    const senhaCorreta = process.env.AUTH_PASSWORD;
+    const usuarioCorreto = (process.env.AUTH_USER ).trim();
+    const senhaCorreta = (process.env.AUTH_PASSWORD ).trim();
 
     // Compara valores normalizados
     if (username.toLowerCase() === usuarioCorreto.toLowerCase() && password === senhaCorreta) {

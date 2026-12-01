@@ -3,16 +3,16 @@ const jwt = require('jsonwebtoken');
 
 // Pega a chave do arquivo .env ou usa uma padrão seguro para desenvolvimento
 const rawSecret = process.env.JWT_SECRET;
-const SEGREDO = (rawSecret && rawSecret.trim()) || 'segredo_temporario_makal';
+const SEGREDO = (rawSecret && rawSecret.trim());
 
 if (!SEGREDO) {
-    console.warn('⚠️ JWT secret is empty. Using temporary development secret. Set JWT_SECRET in .env for production.');
+    console.warn('⚠️ JWT secret is empty.');
 }
 
 // Essa função verifica se quem está acessando tem o Token (a pulseira VIP)
 function verificarToken(req, res, next) {
     const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1]; // Pega o token após a palavra 'Bearer'
+    const token = authHeader && authHeader.split(' ')[1]; 
 
     if (!token) {
         return res.status(401).json({ message: 'Acesso negado. Faça login primeiro!' });
