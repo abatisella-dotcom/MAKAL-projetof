@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import styles from './Questao.module.css';
+import { API_URL as API } from '../../config/api';
 
 function Questao() {
   const { id } = useParams();
@@ -12,8 +13,6 @@ function Questao() {
   useEffect(() => {
     const fetchQuestao = async () => {
       try {
-        const API = 'http://localhost:3050';
-
         // Tenta buscar da view completa primeiro
         const respCompleta = await fetch(`${API}/perguntas/completa`);
 
