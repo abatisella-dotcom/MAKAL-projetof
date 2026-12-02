@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "buildCommand": "npm install --prefix BACKEND && npm install --prefix frontend && npm run build --prefix frontend",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    { "source": "/login", "destination": "/api" },
+    { "source": "/api-status", "destination": "/api" },
+    { "source": "/painel-secreto", "destination": "/api" },
+    { "source": "/conteudos", "destination": "/api" },
+    { "source": "/conteudos/(.*)", "destination": "/api" },
+    { "source": "/infoads", "destination": "/api" },
+    { "source": "/infoads/(.*)", "destination": "/api" },
+    { "source": "/perguntas", "destination": "/api" },
+    { "source": "/perguntas/(.*)", "destination": "/api" },
+    { "source": "/respostas", "destination": "/api" },
+    { "source": "/respostas/(.*)", "destination": "/api" },
+    { "source": "/vestibulares", "destination": "/api" },
+    { "source": "/vestibulares/(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

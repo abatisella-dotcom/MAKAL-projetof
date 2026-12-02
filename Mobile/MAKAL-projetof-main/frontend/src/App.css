@@ -1,0 +1,138 @@
+@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton+SC&display=swap');
+
+:root {
+  background: #ffffff;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  background-color: white;
+  min-height: 100vh;
+  font-family: "Rubik", sans-serif;
+
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  
+}
+
+.bkg {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+
+.topbar {
+  background-color: #ffffff;
+  font-family: "Rubik", sans-serif;
+  font-weight: 700;
+  letter-spacing: -1px;
+  font-size: 18px;
+  padding: 10px 20px;
+  border-radius: 73px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.brand {
+  font-family: "Rubik", sans-serif;
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: #64b6ac;
+  text-decoration: none;
+}
+
+.menu {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.menu a {
+  color: #5d737e;
+  text-decoration: none;
+  font-family: "Rubik", sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.menu a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.menu a.active {
+  color: #5d737e;
+  background: #64b6ac;
+}
+
+.menu button.logout-btn {
+  color: #ffffff;
+  background: #64b6ac;
+  border: 1px solid #daffef;
+  border-radius: 8px;
+  font-family: "Rubik", sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.menu button.logout-btn:hover {
+  background: #daffef;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  color: #64b6ac;
+}
+
+.content {
+  flex-grow: 1;
+  padding: 24px;  
+}
+
+.page {
+  background: #ffffff;
+  border-radius: 12px;
+  max-width: auto;
+}
+
+.footer {
+  background: #64b6ac;
+  height: 80px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  p {
+  font-family: "Rubik", sans-serif;
+  font-size: 14px;
+  color: #ffffff;
+}
+}
