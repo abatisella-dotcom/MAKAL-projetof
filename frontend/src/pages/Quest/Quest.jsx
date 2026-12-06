@@ -20,6 +20,23 @@ function Quest() {
   const [filtroAtivo, setFiltroAtivo] = useState({
     vestibular: '', ano: '', conteudo: '', pergunta: '', bncc: ''
   });
+
+  // Estados do modal de criação de card de estudo
+  const [modalAberto, setModalAberto] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+  const [erroForm, setErroForm] = useState(null);
+  const [sucessoMsg, setSucessoMsg] = useState(null);
+  const [novoCard, setNovoCard] = useState({
+    nome_conteudo: '',
+    nome_vest: '',
+    ano_prova: new Date().getFullYear().toString(),
+    dificuldade: 'Média',
+    enunciado: '',
+    comentario: '',
+    material_apoio: '',
+    bncc: '',
+    rel_enem: '',
+  });
 //puxa dados
   useEffect(() => {
     const fetchTudo = async () => {
@@ -114,6 +131,76 @@ function Quest() {
     navigate(`/quest/${id}`);
   };
 
+  const conteudosSugeridos = [...new Set(perguntas.map(p => p.nome_conteudo).filter(Boolean))];
+  const vestibularesSugeridos = [...new Set(perguntas.map(p => p.nome_vest).filter(Boolean))];
+
+  const handleAbrirModal = () => {
+    setErroForm(null);
+    setSucessoMsg(null);
+    setModalAberto(true);
+  };
+
+  const handleFecharModal = () => {
+    if (salvando) return;
+    setModalAberto(false);
+    setErroForm(null);
+  };
+
+  const handleCampoChange = (campo, valor) => {
+    setNovoCard((prev) => ({ ...prev, [campo]: valor }));
+  };
+
+  const handleCriarCard = async (e) => {
+    e.preventDefault();
+    setErroForm(null);
+    setSalvando(true);
+
+    try {
+      const token = localStorage.getItem('jwt-token');
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      const resp = await fetch(`${API}/perguntas/completa`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          ...novoCard,
+          ano_prova: parseInt(novoCard.ano_prova, 10),
+        }),
+      });
+
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        setErroForm(data.mensagem || data.erro || 'Erro ao salvar o card de estudo.');
+        return;
+      }
+
+      setPerguntas((prev) => [data, ...prev]);
+      setNovoCard({
+        nome_conteudo: '',
+        nome_vest: '',
+        ano_prova: new Date().getFullYear().toString(),
+        dificuldade: 'Média',
+        enunciado: '',
+        comentario: '',
+        material_apoio: '',
+        bncc: '',
+        rel_enem: '',
+      });
+      setModalAberto(false);
+      setSucessoMsg('Card de estudo adicionado e salvo na Supabase com sucesso!');
+      setTimeout(() => setSucessoMsg(null), 5000);
+    } catch (error) {
+      console.error('Erro ao criar card:', error);
+      setErroForm('Não foi possível conectar ao servidor para salvar o card.');
+    } finally {
+      setSalvando(false);
+    }
+  };
+
   return (
     <div className={styles.questContainer}>
       <h1 className={styles.questTitulo}>Nossas Questões</h1>
@@ -169,9 +256,13 @@ function Quest() {
           <button className={styles.btnLimpar} onClick={handleLimpar}>
             ✕ Limpar
           </button>
+          <button className={styles.btnNovoCard} onClick={handleAbrirModal}>
+            + Novo Card de Estudo
+          </button>
         </div>
       </div>
 
+      {sucessoMsg && <p className={styles.sucessoText}>{sucessoMsg}</p>}
       {erro && <p className={styles.erroText}>{erro}</p>}
 
       {loading ? (
@@ -210,6 +301,174 @@ function Quest() {
             )}
           </div>
         </>
+      )}
+
+      {modalAberto && (
+        <div className={styles.modalOverlay} onClick={handleFecharModal}>
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <h2>Adicionar Novo Card de Estudo</h2>
+              <button
+                type="button"
+                className={styles.btnFecharModal}
+                onClick={handleFecharModal}
+                disabled={salvando}
+                aria-label="Fechar"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCriarCard} className={styles.formCard}>
+              <div className={styles.formRow}>
+                <label className={styles.formLabel}>
+                  Conteúdo / Matéria *
+                  <input
+                    type="text"
+                    list="lista-conteudos"
+                    placeholder="Ex: Realismo, Matemática..."
+                    value={novoCard.nome_conteudo}
+                    onChange={(e) => handleCampoChange('nome_conteudo', e.target.value)}
+                    required
+                    className={styles.formInput}
+                  />
+                  <datalist id="lista-conteudos">
+                    {conteudosSugeridos.map((c) => (
+                      <option key={c} value={c} />
+                    ))}
+                  </datalist>
+                </label>
+
+                <label className={styles.formLabel}>
+                  Dificuldade *
+                  <select
+                    value={novoCard.dificuldade}
+                    onChange={(e) => handleCampoChange('dificuldade', e.target.value)}
+                    required
+                    className={styles.formInput}
+                  >
+                    <option value="Fácil">Fácil</option>
+                    <option value="Média">Média</option>
+                    <option value="Difícil">Difícil</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className={styles.formRow}>
+                <label className={styles.formLabel}>
+                  Vestibular *
+                  <input
+                    type="text"
+                    list="lista-vestibulares"
+                    placeholder="Ex: ENEM, FUVEST..."
+                    value={novoCard.nome_vest}
+                    onChange={(e) => handleCampoChange('nome_vest', e.target.value)}
+                    required
+                    className={styles.formInput}
+                  />
+                  <datalist id="lista-vestibulares">
+                    {vestibularesSugeridos.map((v) => (
+                      <option key={v} value={v} />
+                    ))}
+                  </datalist>
+                </label>
+
+                <label className={styles.formLabel}>
+                  Ano da Prova *
+                  <input
+                    type="number"
+                    min="1900"
+                    max="2100"
+                    placeholder="Ex: 2024"
+                    value={novoCard.ano_prova}
+                    onChange={(e) => handleCampoChange('ano_prova', e.target.value)}
+                    required
+                    className={styles.formInput}
+                  />
+                </label>
+              </div>
+
+              <label className={styles.formLabel}>
+                Pergunta / Enunciado (Frente do Card) *
+                <textarea
+                  rows={3}
+                  placeholder="Digite o enunciado da questão ou pergunta de estudo..."
+                  value={novoCard.enunciado}
+                  onChange={(e) => handleCampoChange('enunciado', e.target.value)}
+                  required
+                  className={styles.formTextarea}
+                />
+              </label>
+
+              <label className={styles.formLabel}>
+                Resposta / Comentário do Especialista (Verso do Card) *
+                <textarea
+                  rows={3}
+                  placeholder="Digite a resposta ou explicação detalhada..."
+                  value={novoCard.comentario}
+                  onChange={(e) => handleCampoChange('comentario', e.target.value)}
+                  required
+                  className={styles.formTextarea}
+                />
+              </label>
+
+              <label className={styles.formLabel}>
+                Material de Apoio (Opcional)
+                <textarea
+                  rows={2}
+                  placeholder="Links, dicas extras ou resumo complementar..."
+                  value={novoCard.material_apoio}
+                  onChange={(e) => handleCampoChange('material_apoio', e.target.value)}
+                  className={styles.formTextarea}
+                />
+              </label>
+
+              <div className={styles.formRow}>
+                <label className={styles.formLabel}>
+                  Código BNCC (Opcional)
+                  <input
+                    type="text"
+                    placeholder="Ex: EM13LP01"
+                    value={novoCard.bncc}
+                    onChange={(e) => handleCampoChange('bncc', e.target.value)}
+                    className={styles.formInput}
+                  />
+                </label>
+
+                <label className={styles.formLabel}>
+                  Relação ENEM (Opcional)
+                  <input
+                    type="text"
+                    placeholder="Ex: Competência 1 / Habilidade 3"
+                    value={novoCard.rel_enem}
+                    onChange={(e) => handleCampoChange('rel_enem', e.target.value)}
+                    className={styles.formInput}
+                  />
+                </label>
+              </div>
+
+              {erroForm && <p className={styles.erroText}>{erroForm}</p>}
+
+              <div className={styles.modalActions}>
+                <button
+                  type="button"
+                  className={styles.btnLimpar}
+                  onClick={handleFecharModal}
+                  disabled={salvando}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className={styles.btnNovoCard}
+                  disabled={salvando}
+                >
+                  {salvando ? 'Salvando...' : 'Salvar Card'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -1,7 +1,8 @@
 // ============================================================
 // CONFIGURAÇÃO DO BANCO DE DADOS PostgreSQL (Supabase / Local)
 // ============================================================
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 const { Pool } = require('pg');
 
 const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);

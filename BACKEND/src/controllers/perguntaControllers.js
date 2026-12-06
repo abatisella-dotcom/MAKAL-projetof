@@ -226,10 +226,84 @@ async function viewCompleta(req, res) {
   }
 }
 
+async function criarCompleto(req, res) {
+  try {
+    const {
+      enunciado,
+      dificuldade,
+      id_conteudo,
+      nome_conteudo,
+      id_vest,
+      nome_vest,
+      ano_prova,
+      comentario,
+      material_apoio,
+      bncc,
+      rel_enem
+    } = req.body;
+
+    if (!enunciado || !String(enunciado).trim()) {
+      return res.status(400).json({
+        mensagem: 'O enunciado da pergunta é obrigatório.'
+      });
+    }
+
+    const dificuldadesValidas = ['Fácil', 'Média', 'Difícil'];
+    if (!dificuldade || !dificuldadesValidas.includes(dificuldade)) {
+      return res.status(400).json({
+        mensagem: 'Dificuldade deve ser Fácil, Média ou Difícil.'
+      });
+    }
+
+    if (!id_conteudo && (!nome_conteudo || !String(nome_conteudo).trim())) {
+      return res.status(400).json({
+        mensagem: 'Informe o conteúdo (matéria) do card.'
+      });
+    }
+
+    if (!id_vest && (!nome_vest || !String(nome_vest).trim() || !ano_prova)) {
+      return res.status(400).json({
+        mensagem: 'Informe o vestibular e o ano da prova.'
+      });
+    }
+
+    if (!id_vest && ano_prova) {
+      const anoNum = parseInt(ano_prova, 10);
+      if (isNaN(anoNum) || anoNum < 1900 || anoNum > 2100) {
+        return res.status(400).json({
+          mensagem: 'Ano da prova inválido (deve estar entre 1900 e 2100).'
+        });
+      }
+    }
+
+    const novoCard = await perguntaModel.criarCompleto({
+      enunciado,
+      dificuldade,
+      id_conteudo,
+      nome_conteudo,
+      id_vest,
+      nome_vest,
+      ano_prova,
+      comentario,
+      material_apoio,
+      bncc,
+      rel_enem
+    });
+
+    res.status(201).json(novoCard);
+  } catch (erro) {
+    res.status(500).json({
+      mensagem: 'Erro ao criar card de estudo',
+      erro: erro.message
+    });
+  }
+}
+
 module.exports = {
   listarTodos,
   buscarPorid,
   criar,
+  criarCompleto,
   atualizar,
   deletar,
   buscarPornome,

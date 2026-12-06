@@ -11,7 +11,7 @@ if (!process.env.VERCEL) {
     }
 }
 
-require('dotenv').config();
+require('dotenv').config({ path: pathModule.join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
 const path = require('path');

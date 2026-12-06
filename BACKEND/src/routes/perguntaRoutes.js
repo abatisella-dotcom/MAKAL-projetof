@@ -14,6 +14,9 @@ router.get( '/ano/:ano', perguntaController.perguntaAnoView
 router.get( '/completa', perguntaController.viewCompleta
 );
 
+router.post( '/completa', perguntaController.criarCompleto
+);
+
 // ======================
 // BUSCAS
 // ======================
