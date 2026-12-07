@@ -276,6 +276,34 @@ async function criarCompleto(req, res) {
       }
     }
 
+    if (!comentario || !String(comentario).trim()) {
+      return res.status(400).json({
+        mensagem: 'A resposta (comentário) é obrigatória.'
+      });
+    }
+
+    if (!bncc || !String(bncc).trim()) {
+      return res.status(400).json({
+        mensagem: 'O código BNCC é obrigatório.'
+      });
+    }
+
+    const limites = [
+      ['Código BNCC', bncc, 10],
+      ['Relação ENEM', rel_enem, 10],
+      ['Vestibular', nome_vest, 10],
+      ['Conteúdo', nome_conteudo, 100],
+      ['Resposta', comentario, 1000],
+      ['Material de apoio', material_apoio, 1000]
+    ];
+    for (const [campo, valor, max] of limites) {
+      if (valor && String(valor).trim().length > max) {
+        return res.status(400).json({
+          mensagem: `${campo} passou do limite de ${max} caracteres.`
+        });
+      }
+    }
+
     const novoCard = await perguntaModel.criarCompleto({
       enunciado,
       dificuldade,

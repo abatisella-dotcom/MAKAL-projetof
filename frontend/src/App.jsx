@@ -26,6 +26,7 @@ function App() {
   const handleLogout = () => {
     localStorage.removeItem('jwt-token');
     localStorage.removeItem('jwt-username');
+    localStorage.removeItem('jwt-role');
     setIsAuthenticated(false);
   };
 

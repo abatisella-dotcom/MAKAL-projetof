@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { verificarAdmin } = require('../config/auth');
 
 const perguntaController =
 require('../controllers/perguntaControllers');
@@ -14,7 +15,7 @@ router.get( '/ano/:ano', perguntaController.perguntaAnoView
 router.get( '/completa', perguntaController.viewCompleta
 );
 
-router.post( '/completa', perguntaController.criarCompleto
+router.post( '/completa', verificarAdmin, perguntaController.criarCompleto
 );
 
 // ======================

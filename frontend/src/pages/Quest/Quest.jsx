@@ -8,7 +8,7 @@ function Quest() {
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState(null);
   const navigate = useNavigate();
-
+  const isAdmin = localStorage.getItem('jwt-role') === 'admin';
   // Estados dos filtros (o que o usuário digita)
   const [filtroVestibular, setFiltroVestibular] = useState('');
   const [filtroAno, setFiltroAno] = useState('');
@@ -256,9 +256,11 @@ function Quest() {
           <button className={styles.btnLimpar} onClick={handleLimpar}>
             ✕ Limpar
           </button>
-          <button className={styles.btnNovoCard} onClick={handleAbrirModal}>
-            + Novo Card de Estudo
-          </button>
+          {isAdmin && (
+            <button className={styles.btnNovoCard} onClick={handleAbrirModal}>
+              + Novo Card de Estudo
+            </button>
+          )}
         </div>
       </div>
 
@@ -360,6 +362,7 @@ function Quest() {
                   <input
                     type="text"
                     list="lista-vestibulares"
+                    maxLength={10}
                     placeholder="Ex: ENEM, FUVEST..."
                     value={novoCard.nome_vest}
                     onChange={(e) => handleCampoChange('nome_vest', e.target.value)}
@@ -425,9 +428,11 @@ function Quest() {
 
               <div className={styles.formRow}>
                 <label className={styles.formLabel}>
-                  Código BNCC (Opcional)
+                  Código BNCC *
                   <input
                     type="text"
+                    maxLength={10}
+                    required
                     placeholder="Ex: EM13LP01"
                     value={novoCard.bncc}
                     onChange={(e) => handleCampoChange('bncc', e.target.value)}
@@ -439,7 +444,8 @@ function Quest() {
                   Relação ENEM (Opcional)
                   <input
                     type="text"
-                    placeholder="Ex: Competência 1 / Habilidade 3"
+                    maxLength={10}
+                    placeholder="Ex: 5"
                     value={novoCard.rel_enem}
                     onChange={(e) => handleCampoChange('rel_enem', e.target.value)}
                     className={styles.formInput}

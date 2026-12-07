@@ -24,9 +24,20 @@ function verificarToken(req, res, next) {
         }
         
         req.userId = decoded.userId; // Salva o ID que estava dentro do token
+        req.role = decoded.role;
 
         next(); // Permite que a pessoa acesse a rota
     });
 }
 
-module.exports = { verificarToken, SEGREDO };
+// Só deixa passar quem está logado como admin
+function verificarAdmin(req, res, next) {
+    verificarToken(req, res, () => {
+        if (req.role !== 'admin') {
+            return res.status(403).json({ message: 'Só o admin pode fazer isso.' });
+        }
+        next();
+    });
+}
+
+module.exports = { verificarToken, verificarAdmin, SEGREDO };

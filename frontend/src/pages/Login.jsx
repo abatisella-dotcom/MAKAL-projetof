@@ -25,6 +25,7 @@ export default function Login({ onLoginSuccess }) {
       if (data.auth) {
         localStorage.setItem('jwt-token', data.token);
         localStorage.setItem('jwt-username', data.username);
+        localStorage.setItem('jwt-role', data.role || 'aluno');
         onLoginSuccess();
       } else {
         setMessage(data.message || 'Usuário ou senha incorretos!');

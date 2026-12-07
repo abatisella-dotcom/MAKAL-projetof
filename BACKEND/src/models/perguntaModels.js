@@ -158,21 +158,18 @@ async function criarCompleto(dados) {
     );
     const novaPergunta = perguntaRes.rows[0];
 
-    if (comentario && comentario.trim()) {
-      await client.query(
-        `INSERT INTO resposta (comentario, material_apoio, id_pergunta)
-         VALUES ($1, $2, $3)`,
-        [comentario.trim(), material_apoio ? material_apoio.trim() : null, novaPergunta.id_pergunta]
-      );
-    }
+    // resposta e infoad sempre são criadas, senão o card não aparece na viewcompleta
+    await client.query(
+      `INSERT INTO resposta (comentario, material_apoio, id_pergunta)
+       VALUES ($1, $2, $3)`,
+      [comentario.trim(), material_apoio ? material_apoio.trim() : '', novaPergunta.id_pergunta]
+    );
 
-    if ((bncc && bncc.trim()) || (rel_enem && rel_enem.trim())) {
-      await client.query(
-        `INSERT INTO infoad (bncc, rel_enem, id_pergunta)
-         VALUES ($1, $2, $3)`,
-        [bncc ? bncc.trim() : '', rel_enem ? rel_enem.trim() : null, novaPergunta.id_pergunta]
-      );
-    }
+    await client.query(
+      `INSERT INTO infoad (bncc, rel_enem, id_pergunta)
+       VALUES ($1, $2, $3)`,
+      [bncc.trim(), rel_enem ? rel_enem.trim() : '', novaPergunta.id_pergunta]
+    );
 
     const completaRes = await client.query(
       'SELECT * FROM viewcompleta WHERE id_pergunta = $1',
