@@ -1,3 +1,4 @@
+// pagina de listagem, busca e criacao de cards de estudo (fica em frontend/src/pages/quest/quest.jsx)
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './Quest.module.css';
@@ -97,7 +98,7 @@ function Quest() {
     fetchTudo();
   }, []);
 
-  // Aplica filtro só quando o usuário clica em Pesquisar
+  // aplica o filtro quando o usuario clica em pesquisar
   const handlePesquisar = () => {
     setFiltroAtivo({
       vestibular: filtroVestibular,
@@ -108,6 +109,7 @@ function Quest() {
     });
   };
 
+  // limpa todos os campos de busca e mostra todas as questoes de novo
   const handleLimpar = () => {
     setFiltroVestibular('');
     setFiltroAno('');
@@ -150,6 +152,7 @@ function Quest() {
     setNovoCard((prev) => ({ ...prev, [campo]: valor }));
   };
 
+  // envia os dados do novo card para a api salvar no supabase (so admin)
   const handleCriarCard = async (e) => {
     e.preventDefault();
     setErroForm(null);

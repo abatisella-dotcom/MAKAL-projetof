@@ -1,7 +1,7 @@
-// src/config/auth.js
+// arquivo de autenticacao jwt (fica em backend/src/config/auth.js)
 const jwt = require('jsonwebtoken');
 
-// Pega a chave do arquivo .env ou usa uma padrão seguro para desenvolvimento
+// pega a chave secreta do .env para assinar e validar tokens
 const rawSecret = process.env.JWT_SECRET;
 const SEGREDO = (rawSecret && rawSecret.trim());
 
@@ -9,7 +9,7 @@ if (!SEGREDO) {
     console.warn('⚠️ JWT secret is empty.');
 }
 
-// Essa função verifica se quem está acessando tem o Token (a pulseira VIP)
+// verifica se o usuario mandou um token valido no cabecalho da requisicao
 function verificarToken(req, res, next) {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1]; 
@@ -23,14 +23,15 @@ function verificarToken(req, res, next) {
             return res.status(403).json({ message: 'Sua sessão expirou ou o token é inválido.' });
         }
         
-        req.userId = decoded.userId; // Salva o ID que estava dentro do token
+        // guarda o id e o perfil (role) do usuario para usar nas proximas funcoes
+        req.userId = decoded.userId;
         req.role = decoded.role;
 
-        next(); // Permite que a pessoa acesse a rota
+        next();
     });
 }
 
-// Só deixa passar quem está logado como admin
+// bloqueia a rota se o usuario logado nao for admin
 function verificarAdmin(req, res, next) {
     verificarToken(req, res, () => {
         if (req.role !== 'admin') {

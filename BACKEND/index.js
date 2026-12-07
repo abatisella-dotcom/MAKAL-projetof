@@ -1,3 +1,4 @@
+// arquivo principal do servidor api express (fica em backend/index.js)
 const fs = require('fs');
 const pathModule = require('path');
 

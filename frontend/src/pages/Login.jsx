@@ -1,11 +1,14 @@
+// tela de login da plataforma (fica em frontend/src/pages/login.jsx)
 import React, { useState } from 'react';
 
+// recebe onLoginSuccess para avisar o app quando o usuario entrar
 export default function Login({ onLoginSuccess }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // envia usuario e senha para a rota /login da api e salva o token no navegador
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('');

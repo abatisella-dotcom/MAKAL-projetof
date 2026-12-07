@@ -128,7 +128,7 @@ FROM infoad i
 JOIN pergunta p ON i.id_pergunta = p.id_pergunta;
 
 -- ============================================================
--- SEGURANÇA: ROW LEVEL SECURITY (RLS)
+-- SEGURANÇA
 -- ============================================================
 ALTER TABLE usuario ENABLE ROW LEVEL SECURITY;
 ALTER TABLE conteudo ENABLE ROW LEVEL SECURITY;

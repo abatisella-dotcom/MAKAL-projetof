@@ -1,3 +1,4 @@
+// pagina de detalhes de uma questao especifica (fica em frontend/src/pages/quest/questao.jsx)
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import styles from './Questao.module.css';
@@ -78,6 +79,7 @@ function Questao() {
 
   const isAdmin = localStorage.getItem('jwt-role') === 'admin';
 
+  // exclui a questao atual no banco usando o token do admin
   const handleExcluir = async () => {
     if (!window.confirm('Tem certeza que quer excluir essa pergunta? Não dá pra desfazer.')) {
       return;

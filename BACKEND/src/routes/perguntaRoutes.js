@@ -1,3 +1,4 @@
+// arquivo de rotas de perguntas (fica em backend/src/routes/perguntaroutes.js)
 const express = require('express');
 const router = express.Router();
 const { verificarAdmin } = require('../config/auth');

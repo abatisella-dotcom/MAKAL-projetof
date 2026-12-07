@@ -1,6 +1,4 @@
-// ============================================================
-// CONFIGURAÇÃO DO BANCO DE DADOS PostgreSQL (Supabase / Local)
-// ============================================================
+// arquivo de conexao com o banco postgresql (fica em backend/src/config/database.js)
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 const { Pool } = require('pg');
@@ -8,11 +6,12 @@ const { Pool } = require('pg');
 const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
 const connectionString = process.env.DATABASE_URL;
 
+// cria o pool de conexoes: usa database_url na nuvem (supabase) ou dados locais do .env
 const pool = connectionString
   ? new Pool({
       connectionString,
       ssl: {
-        rejectUnauthorized: false, // Necessário para conexão SSL com Supabase
+        rejectUnauthorized: false, // necessario para conectar com ssl no supabase
       },
       max: isProduction ? 5 : 10,
       idleTimeoutMillis: 30000,
@@ -26,6 +25,7 @@ const pool = connectionString
       port: parseInt(process.env.DB_PORT || '5432', 10),
     });
 
+// avisa no console se der algum erro inesperado no banco
 pool.on('error', (err) => {
   console.error('❌ Erro inesperado no pool PostgreSQL:', err.message);
 });

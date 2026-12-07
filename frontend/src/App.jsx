@@ -1,3 +1,4 @@
+// componente principal da aplicacao web (fica em frontend/src/app.jsx)
 import React, { useState, useEffect } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
 import Login from './pages/Login';
@@ -8,21 +9,24 @@ import Questao from './pages/Quest/Questao';
 import Equipe from './pages/Equipe/Equipe';
 import './App.css';
 
+// controla se o usuario esta logado e mostra o menu + rotas das paginas
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
+  // ao abrir o site, verifica se ja existe um token salvo no navegador
   useEffect(() => {
-    // Checa se o usuário tem um token salvo
     const token = localStorage.getItem('jwt-token');
     if (token) {
       setIsAuthenticated(true);
     }
   }, []);
 
+  // marca o usuario como logado depois que o login da certo
   const handleLoginSuccess = () => {
     setIsAuthenticated(true);
   };
 
+  // limpa os dados salvos no navegador e volta para a tela de login
   const handleLogout = () => {
     localStorage.removeItem('jwt-token');
     localStorage.removeItem('jwt-username');
