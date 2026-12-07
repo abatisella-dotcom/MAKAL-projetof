@@ -39,7 +39,7 @@ router.post( '/', perguntaController.criar
 router.put( '/:id_pergunta', perguntaController.atualizar
 );
 
-router.delete( '/:id_pergunta', perguntaController.deletar
+router.delete( '/:id_pergunta', verificarAdmin, perguntaController.deletar
 );
 
 module.exports = router;

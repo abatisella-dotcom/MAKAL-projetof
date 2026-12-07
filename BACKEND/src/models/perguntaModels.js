@@ -52,12 +52,24 @@ async function atualizar(id_pergunta, dados) {
 }
 
 async function deletar(id_pergunta) {
-  const result = await pool.query(
-    'DELETE FROM pergunta WHERE id_pergunta = $1',
-    [id_pergunta]
-  );
-
-  return result.rowCount > 0;
+  // resposta e infoad dependem da pergunta, então saem primeiro
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM infoad WHERE id_pergunta = $1', [id_pergunta]);
+    await client.query('DELETE FROM resposta WHERE id_pergunta = $1', [id_pergunta]);
+    const result = await client.query(
+      'DELETE FROM pergunta WHERE id_pergunta = $1',
+      [id_pergunta]
+    );
+    await client.query('COMMIT');
+    return result.rowCount > 0;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 // ======================

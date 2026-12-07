@@ -9,6 +9,8 @@ function Questao() {
   const [questao, setQuestao] = useState(null);
   const [loading, setLoading] = useState(true);
   const [mostrarResposta, setMostrarResposta] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
+  const [erroExcluir, setErroExcluir] = useState(null);
 
   useEffect(() => {
     const fetchQuestao = async () => {
@@ -74,6 +76,38 @@ function Questao() {
     setMostrarResposta(!mostrarResposta);
   };
 
+  const isAdmin = localStorage.getItem('jwt-role') === 'admin';
+
+  const handleExcluir = async () => {
+    if (!window.confirm('Tem certeza que quer excluir essa pergunta? Não dá pra desfazer.')) {
+      return;
+    }
+
+    setExcluindo(true);
+    setErroExcluir(null);
+
+    try {
+      const token = localStorage.getItem('jwt-token');
+      const resp = await fetch(`${API}/perguntas/${id}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+
+      if (!resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        setErroExcluir(data.mensagem || data.message || 'Erro ao excluir a pergunta.');
+        return;
+      }
+
+      navigate('/quest');
+    } catch (error) {
+      console.error('Erro ao excluir:', error);
+      setErroExcluir('Não foi possível conectar ao servidor.');
+    } finally {
+      setExcluindo(false);
+    }
+  };
+
   if (loading) {
     return <div className={styles.loadingContainer}>Carregando questão...</div>;
   }
@@ -122,6 +156,19 @@ function Questao() {
             </div>
           )}
         </div>
+
+        {isAdmin && (
+          <div className={styles.areaExcluir}>
+            {erroExcluir && <p className={styles.erroExcluir}>{erroExcluir}</p>}
+            <button
+              className={styles.btnExcluir}
+              onClick={handleExcluir}
+              disabled={excluindo}
+            >
+              {excluindo ? 'Excluindo...' : 'Excluir pergunta'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
