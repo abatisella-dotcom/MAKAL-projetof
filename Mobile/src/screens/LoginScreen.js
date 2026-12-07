@@ -1,5 +1,14 @@
-// tela de login do aplicativo mobile (fica em mobile/src/screens/loginscreen.js)
+// Tela de Login do aplicativo mobile (fica em: mobile/src/screens/LoginScreen.js).
+// É a primeira tela que aparece quando o usuário ainda não está autenticado.
 import React, { useState } from 'react';
+// Componentes visuais do React Native usados nesta tela:
+// - View: caixa organizadora (tipo <div>)
+// - Text: mostra textos na tela
+// - TextInput: campo para o usuário digitar texto ou senha
+// - TouchableOpacity: botão clicável
+// - ActivityIndicator: bolinha girando para mostrar que está carregando
+// - KeyboardAvoidingView: empurra a tela para cima quando o teclado abre (para não tampar os campos)
+// - Platform: identifica se o celular é Android ('android') ou iPhone ('ios')
 import {
   View,
   Text,
@@ -13,65 +22,80 @@ import {
 import { apiFetch, API_URL } from '../config/api';
 import { setStorageItem } from '../utils/storage';
 
-// envia usuario e senha para /login e salva token e perfil (admin ou aluno)
+// Recebe a função "onLoginSuccess" do App.js para avisar quando o login der certo.
 export default function LoginScreen({ onLoginSuccess }) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [erro, setErro] = useState('');
+  // Estados que guardam o que o usuário digita e o status do login:
+  const [username, setUsername] = useState(''); // Texto digitado no campo de usuário
+  const [password, setPassword] = useState(''); // Texto digitado no campo de senha
+  const [loading, setLoading] = useState(false); // true enquanto espera a resposta da API
+  const [erro, setErro] = useState(''); // Mensagem de erro para mostrar na tela se algo falhar
 
+  // Função executada quando o usuário clica no botão "Entrar na Plataforma"
   const handleLogin = async () => {
-    setErro('');
+    setErro(''); // Limpa qualquer erro antigo
 
+    // Validação simples: .trim() remove espaços vazios das pontas
     if (!username.trim() || !password.trim()) {
       setErro('Preencha o usuário e a senha para entrar.');
-      return;
+      return; // Para a função aqui e não chama a API
     }
 
-    setLoading(true);
+    setLoading(true); // Ativa a bolinha de carregamento
     try {
+      // Envia usuário e senha para a rota POST /login da API
       const data = await apiFetch('/login', {
         method: 'POST',
         body: JSON.stringify({ username: username.trim(), password }),
       });
 
+      // Se a API confirmou a autenticação (auth: true) e devolveu o token JWT
       if (data && data.auth && data.token) {
         const user = data.username || username.trim();
-        const role = data.role || 'aluno';
+        const role = data.role || 'aluno'; // Se não vier o perfil, assume 'aluno'
+
+        // Salva os dados da sessão para manter o usuário logado
         setStorageItem('makal_jwt_token', data.token);
         setStorageItem('makal_username', user);
         setStorageItem('makal_role', role);
+
+        // Avisa o App.js que o login deu certo para trocar para a tela de questões
         onLoginSuccess(user, data.token, role);
       } else {
         setErro((data && data.message) || 'Usuário ou senha incorretos.');
       }
     } catch (error) {
+      // Se der falha de internet ou erro do servidor, mostra a mensagem na tela
       setErro(error.message || 'Erro de conexão ao autenticar.');
     } finally {
+      // Desativa a bolinha de carregamento no final (dando certo ou errado)
       setLoading(false);
     }
   };
 
   return (
+    // KeyboardAvoidingView evita que o teclado do iPhone cubra o botão de entrar
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      {/* Cartão branco central com borda verde no topo */}
       <View style={styles.card}>
         <Text style={styles.brand}>MAKAL QUEST</Text>
         <Text style={styles.subtitle}>Estude com Inteligência.</Text>
 
+        {/* Campo de Nome de Usuário */}
         <Text style={styles.label}>Nome de usuário</Text>
         <TextInput
           style={styles.input}
           placeholder="Ex: admin ou aluno"
           placeholderTextColor="#94a3b8"
           value={username}
-          onChangeText={setUsername}
-          autoCapitalize="none"
-          editable={!loading}
+          onChangeText={setUsername} // Atualiza o estado "username" a cada letra digitada
+          autoCapitalize="none" // Não coloca a primeira letra maiúscula automaticamente
+          editable={!loading} // Trava o campo enquanto está carregando
         />
 
+        {/* Campo de Senha */}
         <Text style={styles.label}>Senha de acesso</Text>
         <TextInput
           style={styles.input}
@@ -79,28 +103,32 @@ export default function LoginScreen({ onLoginSuccess }) {
           placeholderTextColor="#94a3b8"
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
+          secureTextEntry // Esconde os caracteres com bolinhas (***)
           editable={!loading}
         />
 
+        {/* Só mostra a caixinha vermelha de erro se existir texto em "erro" */}
         {erro ? (
           <View style={styles.errorBox}>
             <Text style={styles.errorText}>{erro}</Text>
           </View>
         ) : null}
 
+        {/* Botão de Entrar */}
         <TouchableOpacity
           style={[styles.button, loading && styles.buttonDisabled]}
           onPress={handleLogin}
-          disabled={loading}
+          disabled={loading} // Evita cliques repetidos enquanto está carregando
         >
           {loading ? (
+            // Se estiver carregando, mostra a bolinha girando dentro do botão
             <ActivityIndicator color="#ffffff" size="small" />
           ) : (
             <Text style={styles.buttonText}>Entrar na Plataforma</Text>
           )}
         </TouchableOpacity>
 
+        {/* Mostra no rodapé do card qual endereço de API está sendo usado */}
         <Text style={styles.apiInfo} numberOfLines={1}>
           {API_URL}
         </Text>
@@ -109,6 +137,7 @@ export default function LoginScreen({ onLoginSuccess }) {
   );
 }
 
+// Estilos visuais da tela de Login
 const styles = StyleSheet.create({
   container: {
     flex: 1,

@@ -1,4 +1,4 @@
-// arquivo de autenticacao jwt (fica em backend/src/config/auth.js)
+
 const jwt = require('jsonwebtoken');
 
 // pega a chave secreta do .env para assinar e validar tokens
@@ -6,7 +6,7 @@ const rawSecret = process.env.JWT_SECRET;
 const SEGREDO = (rawSecret && rawSecret.trim());
 
 if (!SEGREDO) {
-    console.warn('⚠️ JWT secret is empty.');
+    console.warn('⚠️ JWT está vazio');
 }
 
 // verifica se o usuario mandou um token valido no cabecalho da requisicao

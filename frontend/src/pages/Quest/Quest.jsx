@@ -157,7 +157,7 @@ function Quest() {
     e.preventDefault();
     setErroForm(null);
     setSalvando(true);
-
+//confirma que quem está tentando criar o card é um admin 
     try {
       const token = localStorage.getItem('jwt-token');
       const headers = { 'Content-Type': 'application/json' };
@@ -331,7 +331,7 @@ function Quest() {
                   <input
                     type="text"
                     list="lista-conteudos"
-                    placeholder="Ex: Realismo, Matemática..."
+                    placeholder="Ex: Realismo..."
                     value={novoCard.nome_conteudo}
                     onChange={(e) => handleCampoChange('nome_conteudo', e.target.value)}
                     required

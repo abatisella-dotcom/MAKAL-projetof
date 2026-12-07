@@ -1,23 +1,42 @@
-// componente principal do aplicativo expo (fica em mobile/app.js)
+// Componente principal do aplicativo Expo (fica em: mobile/App.js).
+// Ele funciona como o "gerente" do app: controla quem está logado e qual tela aparece.
 import React, { useState, useEffect } from 'react';
+// Componentes visuais básicos do React Native:
+// - SafeAreaView: protege o conteúdo para não ficar atrás do notch/barra do celular
+// - View: funciona como uma "caixa" (igual à <div> na web) para organizar elementos
+// - Text: obrigatório para mostrar qualquer texto na tela
+// - TouchableOpacity: cria botões clicáveis que ficam levemente transparentes ao toque
+// - StyleSheet: cria os estilos visuais (cores, tamanhos, margens)
 import { SafeAreaView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+// StatusBar controla a cor dos ícones do topo do celular (hora, bateria, wi-fi)
 import { StatusBar } from 'expo-status-bar';
+
+// Importa as 4 telas que fazem parte do aplicativo
 import LoginScreen from './src/screens/LoginScreen';
 import QuestListScreen from './src/screens/QuestListScreen';
 import QuestDetailScreen from './src/screens/QuestDetailScreen';
 import QuestFormScreen from './src/screens/QuestFormScreen';
+
+// Funções para ler e apagar os dados salvos da sessão (login)
 import { getStorageItem, removeStorageItem } from './src/utils/storage';
 
-// controla qual tela esta aberta (login, home, questoes, detalhes ou formulario)
 export default function App() {
+  // Estados (memória da tela) usando useState:
+  // token: guarda a "chave" JWT de autenticação (se for null, o usuário não está logado)
   const [token, setToken] = useState(null);
+  // username: nome do usuário logado
   const [username, setUsername] = useState('');
+  // role: tipo de usuário ('admin' pode criar e excluir; 'aluno' só visualiza)
   const [role, setRole] = useState('aluno');
+  // screen: controla qual tela está visível agora ('home', 'list', 'detail' ou 'form')
   const [screen, setScreen] = useState('list');
+  // selectedQuest: guarda os dados da questão que o usuário clicou para ver os detalhes
   const [selectedQuest, setSelectedQuest] = useState(null);
+  // listKey: um número contador usado para forçar a lista de questões a recarregar quando criamos ou apagamos algo
   const [listKey, setListKey] = useState(0);
 
-  // carrega a sessao salva ao abrir o app
+  // useEffect com lista vazia [] roda UMA vez só assim que o aplicativo abre.
+  // Aqui ele verifica se já existe um login salvo para não pedir senha toda hora.
   useEffect(() => {
     const savedToken = getStorageItem('makal_jwt_token');
     const savedUser = getStorageItem('makal_username');
@@ -29,14 +48,17 @@ export default function App() {
     }
   }, []);
 
+  // Função chamada pela tela de Login quando o usuário acerta usuário e senha
   const handleLoginSuccess = (user, jwt, userRole) => {
     setUsername(user);
     setToken(jwt);
     setRole(userRole || 'aluno');
-    setScreen('list');
+    setScreen('list'); // Leva direto para a lista de questões
   };
 
+  // Função chamada quando o usuário clica no botão "Sair"
   const handleLogout = () => {
+    // Limpa os dados salvos e reseta os estados para voltar à tela de Login
     removeStorageItem('makal_jwt_token');
     removeStorageItem('makal_username');
     removeStorageItem('makal_role');
@@ -47,7 +69,7 @@ export default function App() {
     setScreen('list');
   };
 
-  // tela inicial igual ao banner do site
+  // Desenha a tela inicial ("Home") com a mensagem de boas-vindas igual à do site
   const renderHome = () => (
     <View style={styles.homeContainer}>
       <Text style={styles.heroTitle}>
@@ -65,21 +87,26 @@ export default function App() {
     </View>
   );
 
+  // Decide o que mostrar na tela principal
   const renderContent = () => {
+    // Se não tiver token, o usuário ainda não fez login -> mostra a LoginScreen
     if (!token) {
       return <LoginScreen onLoginSuccess={handleLoginSuccess} />;
     }
 
+    // Se já está logado, mostra a barra superior (menu) + a tela escolhida abaixo
     return (
       <View style={styles.appShell}>
-        {/* barra superior arredondada igual a do site */}
+        {/* Barra superior arredondada com o nome do app e botões de navegação */}
         <View style={styles.topbarWrapper}>
           <View style={styles.topbar}>
+            {/* Clicar na logo leva para a Home */}
             <TouchableOpacity onPress={() => setScreen('home')}>
               <Text style={styles.brand}>MAKAL QUEST</Text>
             </TouchableOpacity>
 
             <View style={styles.menu}>
+              {/* Botão Home (fica destacado se screen === 'home') */}
               <TouchableOpacity
                 style={[styles.menuBtn, screen === 'home' && styles.menuBtnActive]}
                 onPress={() => setScreen('home')}
@@ -89,6 +116,7 @@ export default function App() {
                 </Text>
               </TouchableOpacity>
 
+              {/* Botão Questões (fica destacado nas telas de lista, detalhe ou formulário) */}
               <TouchableOpacity
                 style={[
                   styles.menuBtn,
@@ -109,6 +137,7 @@ export default function App() {
                 </Text>
               </TouchableOpacity>
 
+              {/* Botão Sair (faz logout) */}
               <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
                 <Text style={styles.logoutText}>Sair</Text>
               </TouchableOpacity>
@@ -116,9 +145,11 @@ export default function App() {
           </View>
         </View>
 
+        {/* Troca o conteúdo abaixo do menu de acordo com o valor de "screen" */}
         {screen === 'home' ? (
           renderHome()
         ) : screen === 'detail' && selectedQuest ? (
+          // Tela com o enunciado completo e resposta da questão clicada
           <QuestDetailScreen
             quest={selectedQuest}
             role={role}
@@ -128,22 +159,26 @@ export default function App() {
               setScreen('list');
             }}
             onDeleted={() => {
+              // Após excluir uma questão, volta para a lista e força recarregar (listKey + 1)
               setSelectedQuest(null);
               setListKey((k) => k + 1);
               setScreen('list');
             }}
           />
         ) : screen === 'form' ? (
+          // Tela de formulário para o admin cadastrar um novo card de estudo
           <QuestFormScreen
             token={token}
             onCancel={() => setScreen('list')}
             onSaved={() => {
+              // Após salvar, volta para a lista e força recarregar para aparecer o novo card
               setSelectedQuest(null);
               setListKey((k) => k + 1);
               setScreen('list');
             }}
           />
         ) : (
+          // Tela padrão quando logado: lista de todas as questões
           <QuestListScreen
             key={listKey}
             username={username}
@@ -163,13 +198,16 @@ export default function App() {
   };
 
   return (
+    // SafeAreaView garante que nada fique cortado nas bordas da tela do celular
     <SafeAreaView style={styles.safeArea}>
+      {/* StatusBar dark deixa os ícones do relógio e bateria escuros no fundo branco */}
       <StatusBar style="dark" />
       {renderContent()}
     </SafeAreaView>
   );
 }
 
+// Estilos visuais deste arquivo (usando Flexbox e cores do tema Makal)
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,

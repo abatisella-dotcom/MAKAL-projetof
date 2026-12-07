@@ -1,5 +1,8 @@
-// tela que lista e filtra as questoes do supabase (fica em mobile/src/screens/questlistscreen.js)
+// Tela que lista e filtra as questões vindas do banco (fica em: mobile/src/screens/QuestListScreen.js).
 import React, { useState, useEffect, useCallback } from 'react';
+// Componentes visuais do React Native:
+// - FlatList: lista otimizada que só desenha na tela os cards que estão visíveis (melhor desempenho)
+// - RefreshControl: permite "puxar a tela para baixo" para atualizar a lista
 import {
   View,
   Text,
@@ -12,31 +15,37 @@ import {
 } from 'react-native';
 import { apiFetch } from '../config/api';
 
-// busca as questoes na api e mostra botao de criar apenas para admin
+// Recebe do App.js:
+// - username e role: quem está logado e qual o perfil ('admin' ou 'aluno')
+// - onSelectQuest: função para abrir a tela de detalhes quando clicar em um card
+// - onNewQuest: função para abrir o formulário de novo card (apenas admin)
 export default function QuestListScreen({
   username,
   role,
   onSelectQuest,
   onNewQuest,
 }) {
-  const [questoes, setQuestoes] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [erro, setErro] = useState('');
-  const [busca, setBusca] = useState('');
-  const isAdmin = role === 'admin';
+  // Estados da tela:
+  const [questoes, setQuestoes] = useState([]); // Lista completa vinda da API
+  const [loading, setLoading] = useState(true); // Loading inicial da tela
+  const [refreshing, setRefreshing] = useState(false); // Loading ao puxar a lista para baixo
+  const [erro, setErro] = useState(''); // Mensagem de erro se falhar a conexão
+  const [busca, setBusca] = useState(''); // Texto digitado na barra de pesquisa
+  const isAdmin = role === 'admin'; // Verdadeiro se o usuário for administrador
 
-  // carrega a view completa de questoes da api na vercel
+  // Busca todas as questões na API (/perguntas/completa).
+  // useCallback evita que a função seja recriada sem necessidade a cada atualização da tela.
   const carregarQuestoes = useCallback(async (isRefresh = false) => {
     if (isRefresh) {
-      setRefreshing(true);
+      setRefreshing(true); // Mostra o ícone de atualizar no topo da lista
     } else {
-      setLoading(true);
+      setLoading(true); // Mostra a tela inteira carregando
     }
     setErro('');
 
     try {
       const data = await apiFetch('/perguntas/completa');
+      // Garante que "questoes" seja sempre uma lista (array), mesmo se vier algo inesperado
       setQuestoes(Array.isArray(data) ? data : []);
     } catch (error) {
       setErro(error.message || 'Não foi possível carregar as questões.');
@@ -46,12 +55,15 @@ export default function QuestListScreen({
     }
   }, []);
 
+  // Roda automaticamente quando a tela abre para buscar as questões pela primeira vez
   useEffect(() => {
     carregarQuestoes(false);
   }, [carregarQuestoes]);
 
+  // Filtra a lista de questões em tempo real conforme o usuário digita na busca.
+  // Procura o texto no enunciado, nome do vestibular, matéria ou dificuldade.
   const questoesFiltradas = questoes.filter((item) => {
-    if (!busca.trim()) return true;
+    if (!busca.trim()) return true; // Se a busca está vazia, mostra todas
     const termo = busca.toLowerCase();
     return (
       (item.enunciado && item.enunciado.toLowerCase().includes(termo)) ||
@@ -61,16 +73,19 @@ export default function QuestListScreen({
     );
   });
 
+  // Função que desenha cada card individual dentro da FlatList
   const renderItem = ({ item }) => (
     <TouchableOpacity
       style={styles.card}
-      onPress={() => onSelectQuest(item)}
+      onPress={() => onSelectQuest(item)} // Abre os detalhes desta questão ao tocar
       activeOpacity={0.85}
     >
+      {/* Topo verde do card com o nome da matéria/conteúdo */}
       <View style={styles.cardHeader}>
         <Text style={styles.cardTitulo}>{item.nome_conteudo || 'CONTEÚDO'}</Text>
       </View>
 
+      {/* Meio branco do card com resumo do enunciado (limitado a 3 linhas) */}
       <View style={styles.cardBody}>
         <Text style={styles.enunciado} numberOfLines={3}>
           {item.enunciado}
@@ -80,6 +95,7 @@ export default function QuestListScreen({
         </View>
       </View>
 
+      {/* Rodapé do card com o vestibular e o ano da prova */}
       <View style={styles.cardFooter}>
         <Text style={styles.footerText}>{item.nome_vest || 'Vestibular'}</Text>
         <Text style={styles.footerText}>{item.ano_prova || 'Ano'}</Text>
@@ -89,12 +105,14 @@ export default function QuestListScreen({
 
   return (
     <View style={styles.container}>
+      {/* Cabeçalho fixo com título, usuário logado, campo de busca e botões */}
       <View style={styles.controls}>
         <Text style={styles.pageTitle}>Nossas Questões</Text>
         <Text style={styles.userInfo}>
           Logado como {username} ({isAdmin ? 'admin' : 'aluno'})
         </Text>
 
+        {/* Barra de pesquisa */}
         <TextInput
           style={styles.searchInput}
           placeholder="Buscar por vestibular, matéria ou pergunta..."
@@ -103,6 +121,7 @@ export default function QuestListScreen({
           onChangeText={setBusca}
         />
 
+        {/* Linha de botões: "+ Novo Card" (só para admin) e "Atualizar" */}
         <View style={styles.actionRow}>
           {isAdmin ? (
             <TouchableOpacity style={styles.newBtn} onPress={onNewQuest}>
@@ -118,6 +137,7 @@ export default function QuestListScreen({
         </View>
       </View>
 
+      {/* Mostra: 1) carregando, OU 2) tela de erro, OU 3) a lista de cards */}
       {loading ? (
         <View style={styles.centerBox}>
           <ActivityIndicator size="large" color="#00826e" />
@@ -136,10 +156,11 @@ export default function QuestListScreen({
         </View>
       ) : (
         <FlatList
-          data={questoesFiltradas}
-          keyExtractor={(item, idx) => String(item.id_pergunta || idx)}
-          renderItem={renderItem}
+          data={questoesFiltradas} // Dados já filtrados pela busca
+          keyExtractor={(item, idx) => String(item.id_pergunta || idx)} // ID único de cada item
+          renderItem={renderItem} // Como desenhar cada item
           contentContainerStyle={styles.listContent}
+          // Permite puxar a lista para baixo para recarregar os dados
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -147,6 +168,7 @@ export default function QuestListScreen({
               tintColor="#00826e"
             />
           }
+          // Mensagem exibida quando a lista filtrada fica vazia
           ListEmptyComponent={
             <View style={styles.centerBox}>
               <Text style={styles.emptyText}>
@@ -160,6 +182,7 @@ export default function QuestListScreen({
   );
 }
 
+// Estilos visuais da tela de listagem
 const styles = StyleSheet.create({
   container: {
     flex: 1,

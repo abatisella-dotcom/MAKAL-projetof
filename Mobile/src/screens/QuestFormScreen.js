@@ -1,4 +1,5 @@
-// formulario para criar novo card de estudo (fica em mobile/src/screens/questformscreen.js)
+// Tela de formulário para criar um novo card de estudo (fica em: mobile/src/screens/QuestFormScreen.js).
+// Apenas usuários com perfil "admin" acessam esta tela.
 import React, { useState } from 'react';
 import {
   View,
@@ -11,13 +12,18 @@ import {
 } from 'react-native';
 import { apiFetch } from '../config/api';
 
+// Opções fixas de dificuldade que aparecem como botões selecionáveis (chips)
 const DIFICULDADES = ['Fácil', 'Média', 'Difícil'];
 
-// valida os campos obrigatorios e envia para post /perguntas/completa com o token do admin
+// Recebe do App.js:
+// - token: chave JWT do admin para autorizar o cadastro na API
+// - onCancel: volta para a lista sem salvar
+// - onSaved: volta para a lista e atualiza os cards após salvar
 export default function QuestFormScreen({ token, onCancel, onSaved }) {
+  // Estados que guardam o que foi digitado em cada campo do formulário
   const [nomeConteudo, setNomeConteudo] = useState('');
   const [nomeVest, setNomeVest] = useState('');
-  const [anoProva, setAnoProva] = useState(String(new Date().getFullYear()));
+  const [anoProva, setAnoProva] = useState(String(new Date().getFullYear())); // Começa preenchido com o ano atual
   const [dificuldade, setDificuldade] = useState('Média');
   const [enunciado, setEnunciado] = useState('');
   const [comentario, setComentario] = useState('');
@@ -25,11 +31,13 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
   const [bncc, setBncc] = useState('');
   const [relEnem, setRelEnem] = useState('');
 
+  // Estados de controle: salvando, erros individuais dos campos e erro geral da API
   const [saving, setSaving] = useState(false);
   const [erros, setErros] = useState({});
   const [apiErro, setApiErro] = useState('');
 
-  // confere os campos antes de enviar para o backend
+  // Confere todos os campos obrigatórios antes de enviar para o backend.
+  // Retorna true se estiver tudo certo, ou false se faltar algum campo.
   const validar = () => {
     const novosErros = {};
     if (!nomeConteudo.trim()) novosErros.nomeConteudo = 'Informe o conteúdo.';
@@ -44,15 +52,18 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
     if (!bncc.trim()) novosErros.bncc = 'O código BNCC é obrigatório (máx. 10 letras).';
 
     setErros(novosErros);
+    // Se o objeto novosErros tiver 0 chaves, significa que não houve nenhum erro
     return Object.keys(novosErros).length === 0;
   };
 
+  // Função chamada ao clicar em "Salvar Card"
   const handleSave = async () => {
     setApiErro('');
-    if (!validar()) return;
+    if (!validar()) return; // Se a validação falhar, para aqui e mostra os avisos em vermelho
 
     setSaving(true);
     try {
+      // Envia os dados para a rota POST /perguntas/completa com o token do admin
       await apiFetch('/perguntas/completa', {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -68,6 +79,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
           rel_enem: relEnem.trim(),
         }),
       });
+      // Avisa o App.js que salvou para voltar à lista atualizada
       onSaved();
     } catch (error) {
       setApiErro(error.message || 'Falha ao salvar o card.');
@@ -78,21 +90,26 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
 
   return (
     <View style={styles.container}>
+      {/* Barra superior do formulário com botão Cancelar e título */}
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.cancelBtn} onPress={onCancel}>
           <Text style={styles.cancelText}>Cancelar</Text>
         </TouchableOpacity>
         <Text style={styles.title}>Adicionar Card</Text>
+        {/* View vazia à direita só para ajudar a centralizar o título no meio */}
         <View style={{ width: 70 }} />
       </View>
 
+      {/* ScrollView permite rolar o formulário inteiro para preencher todos os campos */}
       <ScrollView contentContainerStyle={styles.form}>
+        {/* Caixa vermelha caso aconteça algum erro ao enviar para o servidor */}
         {apiErro ? (
           <View style={styles.errorBox}>
             <Text style={styles.errorText}>{apiErro}</Text>
           </View>
         ) : null}
 
+        {/* Campo: Conteúdo / Matéria */}
         <Text style={styles.label}>Conteúdo / Matéria *</Text>
         <TextInput
           style={[styles.input, erros.nomeConteudo && styles.inputError]}
@@ -104,6 +121,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
         />
         {erros.nomeConteudo ? <Text style={styles.fieldError}>{erros.nomeConteudo}</Text> : null}
 
+        {/* Campo: Vestibular */}
         <Text style={styles.label}>Vestibular * (máx. 10 caracteres)</Text>
         <TextInput
           style={[styles.input, erros.nomeVest && styles.inputError]}
@@ -111,11 +129,12 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
           placeholderTextColor="#94a3b8"
           value={nomeVest}
           onChangeText={setNomeVest}
-          maxLength={10}
+          maxLength={10} // Limita a quantidade máxima de caracteres digitados
           editable={!saving}
         />
         {erros.nomeVest ? <Text style={styles.fieldError}>{erros.nomeVest}</Text> : null}
 
+        {/* Campo: Ano da Prova */}
         <Text style={styles.label}>Ano da Prova *</Text>
         <TextInput
           style={[styles.input, erros.anoProva && styles.inputError]}
@@ -123,12 +142,13 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
           placeholderTextColor="#94a3b8"
           value={anoProva}
           onChangeText={setAnoProva}
-          keyboardType="numeric"
+          keyboardType="numeric" // Abre o teclado numérico no celular
           maxLength={4}
           editable={!saving}
         />
         {erros.anoProva ? <Text style={styles.fieldError}>{erros.anoProva}</Text> : null}
 
+        {/* Seleção de Dificuldade usando botões (chips) */}
         <Text style={styles.label}>Dificuldade *</Text>
         <View style={styles.chipsRow}>
           {DIFICULDADES.map((nivel) => (
@@ -144,6 +164,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
           ))}
         </View>
 
+        {/* Campo: Enunciado (caixa grande com várias linhas) */}
         <Text style={styles.label}>Enunciado da Questão *</Text>
         <TextInput
           style={[styles.textArea, erros.enunciado && styles.inputError]}
@@ -151,12 +172,13 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
           placeholderTextColor="#94a3b8"
           value={enunciado}
           onChangeText={setEnunciado}
-          multiline
+          multiline // Permite quebrar linha dentro do campo
           numberOfLines={4}
           editable={!saving}
         />
         {erros.enunciado ? <Text style={styles.fieldError}>{erros.enunciado}</Text> : null}
 
+        {/* Campo: Resposta / Comentário do Especialista */}
         <Text style={styles.label}>Resposta / Comentário *</Text>
         <TextInput
           style={[styles.textArea, erros.comentario && styles.inputError]}
@@ -170,6 +192,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
         />
         {erros.comentario ? <Text style={styles.fieldError}>{erros.comentario}</Text> : null}
 
+        {/* Campo: Código BNCC */}
         <Text style={styles.label}>Código BNCC * (máx. 10 caracteres)</Text>
         <TextInput
           style={[styles.input, erros.bncc && styles.inputError]}
@@ -182,6 +205,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
         />
         {erros.bncc ? <Text style={styles.fieldError}>{erros.bncc}</Text> : null}
 
+        {/* Campo opcional: Material de Apoio */}
         <Text style={styles.label}>Material de Apoio (opcional)</Text>
         <TextInput
           style={styles.input}
@@ -192,6 +216,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
           editable={!saving}
         />
 
+        {/* Campo opcional: Relação ENEM */}
         <Text style={styles.label}>Relação ENEM (opcional, máx. 10 caracteres)</Text>
         <TextInput
           style={styles.input}
@@ -203,6 +228,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
           editable={!saving}
         />
 
+        {/* Botão final de Salvar */}
         <TouchableOpacity
           style={[styles.saveBtn, saving && styles.saveBtnDisabled]}
           onPress={handleSave}
@@ -219,6 +245,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
   );
 }
 
+// Estilos visuais do formulário
 const styles = StyleSheet.create({
   container: {
     flex: 1,

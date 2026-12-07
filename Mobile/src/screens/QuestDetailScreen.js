@@ -1,5 +1,7 @@
-// tela de detalhes da questao selecionada (fica em mobile/src/screens/questdetailscreen.js)
+// Tela de detalhes da questão selecionada (fica em: mobile/src/screens/QuestDetailScreen.js).
+// Mostra o enunciado completo, etiquetas (badges), a resposta escondida (flashcard) e o botão de excluir para o admin.
 import React, { useState } from 'react';
+// ScrollView permite rolar a tela para cima e para baixo caso o texto da questão seja grande
 import {
   View,
   Text,
@@ -10,14 +12,20 @@ import {
 } from 'react-native';
 import { apiFetch } from '../config/api';
 
-// mostra enunciado, resposta do especialista e botao de excluir (so para admin)
+// Recebe do App.js:
+// - quest: objeto com todos os dados da questão clicada
+// - role e token: perfil do usuário e chave JWT para autorizar exclusão
+// - onBack: volta para a lista sem alterar nada
+// - onDeleted: volta para a lista e manda recarregar porque a questão foi apagada
 export default function QuestDetailScreen({ quest, role, token, onBack, onDeleted }) {
+  // Controla se a resposta do especialista está visível ou escondida (efeito flashcard)
   const [mostrarResposta, setMostrarResposta] = useState(false);
+  // Controla o estado de carregamento enquanto exclui a questão
   const [deleting, setDeleting] = useState(false);
   const [erro, setErro] = useState('');
   const isAdmin = role === 'admin';
 
-  // apaga a questao na api mandando o token jwt do admin
+  // Apaga a questão na API enviando o token JWT do admin no cabeçalho Authorization
   const handleDelete = async () => {
     setErro('');
     setDeleting(true);
@@ -26,6 +34,7 @@ export default function QuestDetailScreen({ quest, role, token, onBack, onDelete
         method: 'DELETE',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
+      // Avisa o App.js que excluiu com sucesso para voltar e atualizar a lista
       onDeleted();
     } catch (error) {
       setErro(error.message || 'Erro ao excluir questão.');
@@ -35,18 +44,23 @@ export default function QuestDetailScreen({ quest, role, token, onBack, onDelete
 
   return (
     <View style={styles.container}>
+      {/* ScrollView permite rolar o conteúdo todo da tela */}
       <ScrollView contentContainerStyle={styles.content}>
+        {/* Botão para voltar para a lista de questões */}
         <TouchableOpacity style={styles.backBtn} onPress={onBack}>
           <Text style={styles.backText}>← Voltar</Text>
         </TouchableOpacity>
 
+        {/* Caixa vermelha de erro caso a exclusão falhe */}
         {erro ? (
           <View style={styles.errorBox}>
             <Text style={styles.errorText}>{erro}</Text>
           </View>
         ) : null}
 
+        {/* Cartão principal com os detalhes da questão */}
         <View style={styles.cardDetalhe}>
+          {/* Linha de etiquetas (badges) com vestibular, matéria, dificuldade e BNCC */}
           <View style={styles.badgesRow}>
             <View style={styles.badgePrimary}>
               <Text style={styles.badgePrimaryText}>
@@ -66,12 +80,15 @@ export default function QuestDetailScreen({ quest, role, token, onBack, onDelete
             ) : null}
           </View>
 
+          {/* Texto completo da pergunta */}
           <Text style={styles.sectionTitle}>Pergunta:</Text>
           <Text style={styles.enunciado}>{quest.enunciado}</Text>
 
+          {/* Área da resposta (estilo flashcard: usuário tenta responder antes de clicar para ver) */}
           <View style={styles.respostaSection}>
             <TouchableOpacity
               style={styles.toggleBtn}
+              // Inverte o valor: se estava falso vira verdadeiro, se estava verdadeiro vira falso
               onPress={() => setMostrarResposta((prev) => !prev)}
             >
               <Text style={styles.toggleBtnText}>
@@ -79,6 +96,7 @@ export default function QuestDetailScreen({ quest, role, token, onBack, onDelete
               </Text>
             </TouchableOpacity>
 
+            {/* Só exibe o comentário e o material complementar quando mostrarResposta for true */}
             {mostrarResposta ? (
               <View style={styles.answerCard}>
                 <Text style={styles.answerTitle}>Comentário do Especialista:</Text>
@@ -86,6 +104,7 @@ export default function QuestDetailScreen({ quest, role, token, onBack, onDelete
                   {quest.comentario || 'Nenhum comentário cadastrado para esta questão.'}
                 </Text>
 
+                {/* Se existir material de apoio cadastrado, mostra em uma caixinha abaixo */}
                 {quest.material_apoio ? (
                   <View style={styles.materialBox}>
                     <Text style={styles.materialTitle}>Conteúdo Complementar:</Text>
@@ -96,6 +115,7 @@ export default function QuestDetailScreen({ quest, role, token, onBack, onDelete
             ) : null}
           </View>
 
+          {/* Botão de excluir pergunta: aparece SOMENTE se o usuário for admin */}
           {isAdmin ? (
             <View style={styles.deleteArea}>
               <TouchableOpacity
@@ -117,6 +137,7 @@ export default function QuestDetailScreen({ quest, role, token, onBack, onDelete
   );
 }
 
+// Estilos visuais da tela de detalhes
 const styles = StyleSheet.create({
   container: {
     flex: 1,
