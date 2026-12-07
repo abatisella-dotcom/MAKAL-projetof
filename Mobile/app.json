@@ -4,10 +4,12 @@
     "slug": "makal-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#ffffff",
+    "scheme": "makal",
     "newArchEnabled": true,
-    "web": {
-      "bundler": "metro"
-    }
+    "android": { "package": "com.makalgroup.quest" },
+    "ios": { "bundleIdentifier": "com.makalgroup.quest" },
+    "web": { "bundler": "metro" }
   }
 }
