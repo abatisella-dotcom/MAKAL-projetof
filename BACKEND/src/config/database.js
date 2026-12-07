@@ -1,10 +1,10 @@
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 const { Pool } = require('pg');
-+
 
 const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
-const connectionString = process.env.DATABASE_URL;
+const useLocalDb = !isProduction && process.env.USE_LOCAL_DB === 'true';
+const connectionString = useLocalDb ? '' : process.env.DATABASE_URL;
 
 // cria o pool de conexoes: usa database_url na nuvem (supabase) ou dados locais do .env
 const pool = connectionString
