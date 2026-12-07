@@ -35,80 +35,83 @@ export default function QuestDetailScreen({ quest, role, token, onBack, onDelete
 
   return (
     <View style={styles.container}>
-      <View style={styles.topBar}>
+      <ScrollView contentContainerStyle={styles.content}>
         <TouchableOpacity style={styles.backBtn} onPress={onBack}>
           <Text style={styles.backText}>← Voltar</Text>
         </TouchableOpacity>
-        {isAdmin ? (
-          <TouchableOpacity
-            style={styles.deleteBtn}
-            onPress={handleDelete}
-            disabled={deleting}
-          >
-            {deleting ? (
-              <ActivityIndicator size="small" color="#ffffff" />
-            ) : (
-              <Text style={styles.deleteText}>Excluir</Text>
-            )}
-          </TouchableOpacity>
-        ) : null}
-      </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
         {erro ? (
           <View style={styles.errorBox}>
             <Text style={styles.errorText}>{erro}</Text>
           </View>
         ) : null}
 
-        <View style={styles.badgesRow}>
-          <View style={styles.badgePrimary}>
-            <Text style={styles.badgeText}>
-              {quest.nome_vest || 'Vestibular'} - {quest.ano_prova || 'Ano'}
-            </Text>
-          </View>
-          <View style={styles.badgeSecondary}>
-            <Text style={styles.badgeText}>{quest.nome_conteudo || 'Conteúdo'}</Text>
-          </View>
-          <View style={styles.badgeLevel}>
-            <Text style={styles.badgeText}>{quest.dificuldade || 'Nível'}</Text>
-          </View>
-          {quest.bncc ? (
-            <View style={styles.badgeBncc}>
-              <Text style={styles.badgeText}>BNCC: {quest.bncc}</Text>
+        <View style={styles.cardDetalhe}>
+          <View style={styles.badgesRow}>
+            <View style={styles.badgePrimary}>
+              <Text style={styles.badgePrimaryText}>
+                {quest.nome_vest || 'Vestibular'} - {quest.ano_prova || 'Ano'}
+              </Text>
             </View>
-          ) : null}
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Enunciado da Questão</Text>
-          <Text style={styles.enunciado}>{quest.enunciado}</Text>
-        </View>
-
-        <TouchableOpacity
-          style={styles.toggleBtn}
-          onPress={() => setMostrarResposta((prev) => !prev)}
-        >
-          <Text style={styles.toggleBtnText}>
-            {mostrarResposta ? 'Ocultar Resposta' : 'Ver Resposta do Especialista'}
-          </Text>
-        </TouchableOpacity>
-
-        {mostrarResposta ? (
-          <View style={styles.answerCard}>
-            <Text style={styles.answerTitle}>Comentário do Especialista</Text>
-            <Text style={styles.answerText}>
-              {quest.comentario || 'Nenhum comentário cadastrado para esta questão.'}
-            </Text>
-
-            {quest.material_apoio ? (
-              <View style={styles.materialBox}>
-                <Text style={styles.materialTitle}>Material de Apoio</Text>
-                <Text style={styles.materialText}>{quest.material_apoio}</Text>
+            <View style={styles.badgeConteudo}>
+              <Text style={styles.badgeConteudoText}>{quest.nome_conteudo || 'Conteúdo'}</Text>
+            </View>
+            <View style={styles.badgeNivel}>
+              <Text style={styles.badgeNivelText}>{quest.dificuldade || 'Nível'}</Text>
+            </View>
+            {quest.bncc ? (
+              <View style={styles.badgePrimary}>
+                <Text style={styles.badgePrimaryText}>BNCC: {quest.bncc}</Text>
               </View>
             ) : null}
           </View>
-        ) : null}
+
+          <Text style={styles.sectionTitle}>Pergunta:</Text>
+          <Text style={styles.enunciado}>{quest.enunciado}</Text>
+
+          <View style={styles.respostaSection}>
+            <TouchableOpacity
+              style={styles.toggleBtn}
+              onPress={() => setMostrarResposta((prev) => !prev)}
+            >
+              <Text style={styles.toggleBtnText}>
+                {mostrarResposta ? 'Ocultar Resposta' : 'Ver Resposta do Especialista'}
+              </Text>
+            </TouchableOpacity>
+
+            {mostrarResposta ? (
+              <View style={styles.answerCard}>
+                <Text style={styles.answerTitle}>Comentário do Especialista:</Text>
+                <Text style={styles.answerText}>
+                  {quest.comentario || 'Nenhum comentário cadastrado para esta questão.'}
+                </Text>
+
+                {quest.material_apoio ? (
+                  <View style={styles.materialBox}>
+                    <Text style={styles.materialTitle}>Conteúdo Complementar:</Text>
+                    <Text style={styles.materialText}>{quest.material_apoio}</Text>
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+          </View>
+
+          {isAdmin ? (
+            <View style={styles.deleteArea}>
+              <TouchableOpacity
+                style={styles.deleteBtn}
+                onPress={handleDelete}
+                disabled={deleting}
+              >
+                {deleting ? (
+                  <ActivityIndicator size="small" color="#ffffff" />
+                ) : (
+                  <Text style={styles.deleteText}>Excluir pergunta</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          ) : null}
+        </View>
       </ScrollView>
     </View>
   );
@@ -117,102 +120,105 @@ export default function QuestDetailScreen({ quest, role, token, onBack, onDelete
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0f172a',
-  },
-  topBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 14,
-    backgroundColor: '#1e293b',
-    borderBottomWidth: 1,
-    borderBottomColor: '#334155',
-  },
-  backBtn: {
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-  },
-  backText: {
-    color: '#38bdf8',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  deleteBtn: {
-    backgroundColor: '#dc2626',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 8,
-  },
-  deleteText: {
-    color: '#ffffff',
-    fontWeight: '700',
-    fontSize: 13,
+    backgroundColor: '#ffffff',
   },
   content: {
     padding: 16,
     paddingBottom: 32,
   },
+  backBtn: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#e0e0e0',
+    paddingVertical: 9,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+  backText: {
+    color: '#333333',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  cardDetalhe: {
+    backgroundColor: '#ffffff',
+    borderRadius: 18,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderTopWidth: 6,
+    borderTopColor: '#00a78b',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
+  },
   badgesRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 16,
+    marginBottom: 18,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eeeeee',
   },
   badgePrimary: {
-    backgroundColor: '#0369a1',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
+    backgroundColor: '#f0f4ff',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
   },
-  badgeSecondary: {
-    backgroundColor: '#4338ca',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  badgeLevel: {
-    backgroundColor: '#334155',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  badgeBncc: {
-    backgroundColor: '#0f766e',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  badgeText: {
-    color: '#f8fafc',
+  badgePrimaryText: {
+    color: '#1a4bba',
     fontSize: 12,
     fontWeight: '700',
   },
-  card: {
-    backgroundColor: '#1e293b',
-    borderRadius: 14,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: '#334155',
-    marginBottom: 16,
+  badgeConteudo: {
+    backgroundColor: '#e6ffed',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  badgeConteudoText: {
+    color: '#1b5e20',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  badgeNivel: {
+    backgroundColor: '#fff3e0',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  badgeNivelText: {
+    color: '#e65100',
+    fontSize: 12,
+    fontWeight: '700',
   },
   sectionTitle: {
-    color: '#38bdf8',
-    fontSize: 13,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    marginBottom: 10,
+    color: '#038782',
+    fontSize: 16,
+    fontWeight: '800',
+    marginBottom: 8,
   },
   enunciado: {
-    color: '#f8fafc',
-    fontSize: 16,
-    lineHeight: 24,
+    color: '#444444',
+    fontSize: 15,
+    lineHeight: 23,
+    marginBottom: 22,
+  },
+  respostaSection: {
+    backgroundColor: '#f9f9f9',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#eeeeee',
   },
   toggleBtn: {
-    backgroundColor: '#0284c7',
-    borderRadius: 12,
-    paddingVertical: 14,
+    backgroundColor: '#005f4a',
+    borderRadius: 8,
+    paddingVertical: 12,
     alignItems: 'center',
-    marginBottom: 16,
   },
   toggleBtnText: {
     color: '#ffffff',
@@ -220,50 +226,62 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   answerCard: {
-    backgroundColor: '#172554',
-    borderRadius: 14,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: '#1d4ed8',
+    marginTop: 16,
   },
   answerTitle: {
-    color: '#93c5fd',
-    fontSize: 14,
+    color: '#2e7d32',
+    fontSize: 15,
     fontWeight: '700',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   answerText: {
-    color: '#f8fafc',
-    fontSize: 15,
+    color: '#333333',
+    fontSize: 14,
     lineHeight: 22,
   },
   materialBox: {
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#1e40af',
+    borderTopColor: '#cccccc',
   },
   materialTitle: {
-    color: '#93c5fd',
-    fontSize: 13,
+    color: '#1a4bba',
+    fontSize: 14,
     fontWeight: '700',
     marginBottom: 4,
   },
   materialText: {
-    color: '#e2e8f0',
-    fontSize: 14,
+    color: '#333333',
+    fontSize: 13,
     lineHeight: 20,
   },
+  deleteArea: {
+    marginTop: 20,
+    alignItems: 'flex-end',
+  },
+  deleteBtn: {
+    backgroundColor: '#c62828',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  deleteText: {
+    color: '#ffffff',
+    fontWeight: '700',
+    fontSize: 14,
+  },
   errorBox: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
+    backgroundColor: '#fdecea',
     borderWidth: 1,
-    borderColor: '#ef4444',
+    borderColor: '#e74c3c',
     borderRadius: 8,
     padding: 10,
     marginBottom: 14,
   },
   errorText: {
-    color: '#fca5a5',
+    color: '#c0392b',
     fontSize: 13,
+    fontWeight: '600',
   },
 });

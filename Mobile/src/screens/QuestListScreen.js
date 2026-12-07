@@ -18,7 +18,6 @@ export default function QuestListScreen({
   role,
   onSelectQuest,
   onNewQuest,
-  onLogout,
 }) {
   const [questoes, setQuestoes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,56 +65,48 @@ export default function QuestListScreen({
     <TouchableOpacity
       style={styles.card}
       onPress={() => onSelectQuest(item)}
-      activeOpacity={0.8}
+      activeOpacity={0.85}
     >
-      <View style={styles.badgesRow}>
-        <View style={styles.badgePrimary}>
-          <Text style={styles.badgeText}>
-            {item.nome_vest || 'Vestibular'} {item.ano_prova || ''}
-          </Text>
-        </View>
-        <View style={styles.badgeSecondary}>
-          <Text style={styles.badgeText}>{item.nome_conteudo || 'Geral'}</Text>
-        </View>
-        <View style={styles.badgeLevel}>
-          <Text style={styles.badgeLevelText}>{item.dificuldade || 'Nível'}</Text>
+      <View style={styles.cardHeader}>
+        <Text style={styles.cardTitulo}>{item.nome_conteudo || 'CONTEÚDO'}</Text>
+      </View>
+
+      <View style={styles.cardBody}>
+        <Text style={styles.enunciado} numberOfLines={3}>
+          {item.enunciado}
+        </Text>
+        <View style={styles.verBtn}>
+          <Text style={styles.verBtnText}>Ver questão</Text>
         </View>
       </View>
 
-      <Text style={styles.enunciado} numberOfLines={3}>
-        {item.enunciado}
-      </Text>
-
-      <Text style={styles.verMais}>Toque para ver detalhes e resposta →</Text>
+      <View style={styles.cardFooter}>
+        <Text style={styles.footerText}>{item.nome_vest || 'Vestibular'}</Text>
+        <Text style={styles.footerText}>{item.ano_prova || 'Ano'}</Text>
+      </View>
     </TouchableOpacity>
   );
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.headerTitle}>Hub do Conhecimento</Text>
-          <Text style={styles.headerSubtitle}>
-            Olá, {username} ({isAdmin ? 'admin' : 'aluno'})
-          </Text>
-        </View>
-        <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>
-          <Text style={styles.logoutText}>Sair</Text>
-        </TouchableOpacity>
-      </View>
-
       <View style={styles.controls}>
+        <Text style={styles.pageTitle}>Nossas Questões</Text>
+        <Text style={styles.userInfo}>
+          Logado como {username} ({isAdmin ? 'admin' : 'aluno'})
+        </Text>
+
         <TextInput
           style={styles.searchInput}
-          placeholder="Buscar por enunciado, vestibular ou matéria..."
-          placeholderTextColor="#64748b"
+          placeholder="Buscar por vestibular, matéria ou pergunta..."
+          placeholderTextColor="#94a3b8"
           value={busca}
           onChangeText={setBusca}
         />
+
         <View style={styles.actionRow}>
           {isAdmin ? (
             <TouchableOpacity style={styles.newBtn} onPress={onNewQuest}>
-              <Text style={styles.newBtnText}>+ Novo Card</Text>
+              <Text style={styles.newBtnText}>+ Novo Card de Estudo</Text>
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity
@@ -129,8 +120,8 @@ export default function QuestListScreen({
 
       {loading ? (
         <View style={styles.centerBox}>
-          <ActivityIndicator size="large" color="#38bdf8" />
-          <Text style={styles.loadingText}>Carregando questões da nuvem...</Text>
+          <ActivityIndicator size="large" color="#00826e" />
+          <Text style={styles.loadingText}>Carregando questões...</Text>
         </View>
       ) : erro ? (
         <View style={styles.centerBox}>
@@ -153,7 +144,7 @@ export default function QuestListScreen({
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => carregarQuestoes(true)}
-              tintColor="#38bdf8"
+              tintColor="#00826e"
             />
           }
           ListEmptyComponent={
@@ -172,49 +163,32 @@ export default function QuestListScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0f172a',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    backgroundColor: '#1e293b',
-    borderBottomWidth: 1,
-    borderBottomColor: '#334155',
-  },
-  headerTitle: {
-    color: '#38bdf8',
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  headerSubtitle: {
-    color: '#94a3b8',
-    fontSize: 12,
-    marginTop: 2,
-  },
-  logoutBtn: {
-    backgroundColor: '#334155',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 8,
-  },
-  logoutText: {
-    color: '#f8fafc',
-    fontSize: 13,
-    fontWeight: '600',
+    backgroundColor: '#ffffff',
   },
   controls: {
-    padding: 14,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 12,
     gap: 10,
   },
+  pageTitle: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#186f64',
+    textAlign: 'center',
+  },
+  userInfo: {
+    fontSize: 12,
+    color: '#5d737e',
+    textAlign: 'center',
+    marginTop: -6,
+  },
   searchInput: {
-    backgroundColor: '#1e293b',
-    color: '#f8fafc',
-    borderWidth: 1,
-    borderColor: '#334155',
-    borderRadius: 10,
+    backgroundColor: '#ffffff',
+    color: '#333333',
+    borderWidth: 2,
+    borderColor: '#cccccc',
+    borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 14,
@@ -225,86 +199,87 @@ const styles = StyleSheet.create({
   },
   newBtn: {
     flex: 1,
-    backgroundColor: '#0284c7',
-    paddingVertical: 10,
-    borderRadius: 10,
+    backgroundColor: '#00826e',
+    paddingVertical: 11,
+    borderRadius: 8,
     alignItems: 'center',
   },
   newBtnText: {
     color: '#ffffff',
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: 13,
   },
   refreshBtn: {
-    backgroundColor: '#1e293b',
-    borderWidth: 1,
-    borderColor: '#38bdf8',
+    backgroundColor: '#e0e0e0',
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
+    paddingVertical: 11,
+    borderRadius: 8,
     alignItems: 'center',
   },
   refreshBtnText: {
-    color: '#38bdf8',
+    color: '#444444',
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: 13,
   },
   listContent: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingBottom: 24,
   },
   card: {
-    backgroundColor: '#1e293b',
-    borderRadius: 14,
+    backgroundColor: '#64b6ac',
+    borderRadius: 18,
+    marginBottom: 16,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  cardHeader: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: '#64b6ac',
+  },
+  cardTitulo: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  cardBody: {
+    backgroundColor: '#ffffff',
     padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  badgesRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 10,
-  },
-  badgePrimary: {
-    backgroundColor: '#0369a1',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  badgeSecondary: {
-    backgroundColor: '#4338ca',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  badgeLevel: {
-    backgroundColor: '#334155',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  badgeText: {
-    color: '#f8fafc',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  badgeLevelText: {
-    color: '#cbd5e1',
-    fontSize: 11,
-    fontWeight: '600',
   },
   enunciado: {
-    color: '#f1f5f9',
-    fontSize: 15,
-    lineHeight: 22,
-    marginBottom: 10,
+    color: '#333333',
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 12,
   },
-  verMais: {
-    color: '#38bdf8',
+  verBtn: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#00826e',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  verBtnText: {
+    color: '#ffffff',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  cardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: '#52a399',
+  },
+  footerText: {
+    color: '#ffffff',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   centerBox: {
     flex: 1,
@@ -313,27 +288,27 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   loadingText: {
-    color: '#94a3b8',
+    color: '#5d737e',
     marginTop: 12,
     fontSize: 14,
   },
   errorTitle: {
-    color: '#f87171',
+    color: '#c0392b',
     fontSize: 17,
     fontWeight: '700',
     marginBottom: 6,
   },
   errorMsg: {
-    color: '#cbd5e1',
+    color: '#555555',
     fontSize: 14,
     textAlign: 'center',
     marginBottom: 16,
   },
   retryBtn: {
-    backgroundColor: '#0284c7',
+    backgroundColor: '#00826e',
     paddingHorizontal: 20,
     paddingVertical: 11,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   retryBtnText: {
     color: '#ffffff',
@@ -341,7 +316,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   emptyText: {
-    color: '#94a3b8',
+    color: '#5d737e',
     fontSize: 14,
     textAlign: 'center',
   },

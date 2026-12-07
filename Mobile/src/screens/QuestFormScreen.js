@@ -79,11 +79,11 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
   return (
     <View style={styles.container}>
       <View style={styles.topBar}>
-        <TouchableOpacity onPress={onCancel}>
+        <TouchableOpacity style={styles.cancelBtn} onPress={onCancel}>
           <Text style={styles.cancelText}>Cancelar</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>Novo Card de Estudo</Text>
-        <View style={{ width: 60 }} />
+        <Text style={styles.title}>Adicionar Card</Text>
+        <View style={{ width: 70 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.form}>
@@ -97,7 +97,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
         <TextInput
           style={[styles.input, erros.nomeConteudo && styles.inputError]}
           placeholder="Ex: Realismo, Modernismo..."
-          placeholderTextColor="#64748b"
+          placeholderTextColor="#94a3b8"
           value={nomeConteudo}
           onChangeText={setNomeConteudo}
           editable={!saving}
@@ -108,7 +108,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
         <TextInput
           style={[styles.input, erros.nomeVest && styles.inputError]}
           placeholder="Ex: ENEM, FUVEST"
-          placeholderTextColor="#64748b"
+          placeholderTextColor="#94a3b8"
           value={nomeVest}
           onChangeText={setNomeVest}
           maxLength={10}
@@ -120,7 +120,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
         <TextInput
           style={[styles.input, erros.anoProva && styles.inputError]}
           placeholder="Ex: 2024"
-          placeholderTextColor="#64748b"
+          placeholderTextColor="#94a3b8"
           value={anoProva}
           onChangeText={setAnoProva}
           keyboardType="numeric"
@@ -148,7 +148,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
         <TextInput
           style={[styles.textArea, erros.enunciado && styles.inputError]}
           placeholder="Digite o enunciado completo..."
-          placeholderTextColor="#64748b"
+          placeholderTextColor="#94a3b8"
           value={enunciado}
           onChangeText={setEnunciado}
           multiline
@@ -161,7 +161,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
         <TextInput
           style={[styles.textArea, erros.comentario && styles.inputError]}
           placeholder="Digite a explicação do especialista..."
-          placeholderTextColor="#64748b"
+          placeholderTextColor="#94a3b8"
           value={comentario}
           onChangeText={setComentario}
           multiline
@@ -174,7 +174,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
         <TextInput
           style={[styles.input, erros.bncc && styles.inputError]}
           placeholder="Ex: EM13LP01"
-          placeholderTextColor="#64748b"
+          placeholderTextColor="#94a3b8"
           value={bncc}
           onChangeText={setBncc}
           maxLength={10}
@@ -186,7 +186,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
         <TextInput
           style={styles.input}
           placeholder="Link ou resumo extra..."
-          placeholderTextColor="#64748b"
+          placeholderTextColor="#94a3b8"
           value={materialApoio}
           onChangeText={setMaterialApoio}
           editable={!saving}
@@ -196,7 +196,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
         <TextInput
           style={styles.input}
           placeholder="Ex: 5"
-          placeholderTextColor="#64748b"
+          placeholderTextColor="#94a3b8"
           value={relEnem}
           onChangeText={setRelEnem}
           maxLength={10}
@@ -222,66 +222,72 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0f172a',
+    backgroundColor: '#ffffff',
   },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 14,
-    backgroundColor: '#1e293b',
     borderBottomWidth: 1,
-    borderBottomColor: '#334155',
+    borderBottomColor: '#e2e8f0',
+  },
+  cancelBtn: {
+    backgroundColor: '#e0e0e0',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
   },
   cancelText: {
-    color: '#94a3b8',
-    fontSize: 15,
-    fontWeight: '600',
+    color: '#444444',
+    fontSize: 13,
+    fontWeight: '700',
   },
   title: {
-    color: '#f8fafc',
-    fontSize: 16,
-    fontWeight: '700',
+    color: '#186f64',
+    fontSize: 17,
+    fontWeight: '800',
   },
   form: {
     padding: 16,
     paddingBottom: 36,
   },
   label: {
-    color: '#cbd5e1',
+    color: '#334155',
     fontSize: 13,
     fontWeight: '700',
     marginTop: 12,
     marginBottom: 6,
   },
   input: {
-    backgroundColor: '#1e293b',
-    color: '#f8fafc',
-    borderWidth: 1,
-    borderColor: '#334155',
-    borderRadius: 10,
+    backgroundColor: '#f8fafc',
+    color: '#1e293b',
+    borderWidth: 2,
+    borderColor: '#cbd5e1',
+    borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
   },
   textArea: {
-    backgroundColor: '#1e293b',
-    color: '#f8fafc',
-    borderWidth: 1,
-    borderColor: '#334155',
-    borderRadius: 10,
+    backgroundColor: '#f8fafc',
+    color: '#1e293b',
+    borderWidth: 2,
+    borderColor: '#cbd5e1',
+    borderRadius: 8,
     padding: 12,
     fontSize: 14,
     minHeight: 85,
     textAlignVertical: 'top',
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: '#e74c3c',
   },
   fieldError: {
-    color: '#fca5a5',
+    color: '#c0392b',
     fontSize: 12,
     marginTop: 4,
+    fontWeight: '600',
   },
   chipsRow: {
     flexDirection: 'row',
@@ -289,41 +295,42 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    backgroundColor: '#1e293b',
+    backgroundColor: '#f1f5f9',
     borderWidth: 1,
-    borderColor: '#334155',
-    paddingHorizontal: 12,
+    borderColor: '#cbd5e1',
+    paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
   },
   chipSelected: {
-    backgroundColor: '#0284c7',
-    borderColor: '#38bdf8',
+    backgroundColor: '#64b6ac',
+    borderColor: '#00826e',
   },
   chipText: {
-    color: '#cbd5e1',
+    color: '#475569',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   chipTextSelected: {
     color: '#ffffff',
   },
   errorBox: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
+    backgroundColor: '#fdecea',
     borderWidth: 1,
-    borderColor: '#ef4444',
+    borderColor: '#e74c3c',
     borderRadius: 8,
     padding: 10,
     marginBottom: 12,
   },
   errorText: {
-    color: '#fca5a5',
+    color: '#c0392b',
     fontSize: 13,
+    fontWeight: '600',
   },
   saveBtn: {
-    backgroundColor: '#0284c7',
-    borderRadius: 12,
-    paddingVertical: 15,
+    backgroundColor: '#00826e',
+    borderRadius: 10,
+    paddingVertical: 14,
     alignItems: 'center',
     marginTop: 24,
   },
