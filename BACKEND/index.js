@@ -46,8 +46,6 @@ app.post('/login', async (req, res) => {
         return res.status(400).json({ auth: false, message: 'Usuário e senha são obrigatórios!' });
     }
 
-    const usuarioCorreto = (process.env.AUTH_USER ).trim();
-    const senhaCorreta = (process.env.AUTH_PASSWORD ).trim();
     try {
         // 1. Tenta validar na tabela usuario do Supabase/PostgreSQL
         let userFromDb = null;

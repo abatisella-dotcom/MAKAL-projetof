@@ -177,7 +177,8 @@ function Quest() {
       const data = await resp.json();
 
       if (!resp.ok) {
-        setErroForm(data.mensagem || data.erro || 'Erro ao salvar o card de estudo.');
+        const detalhe = data.erro ? `: ${data.erro}` : '';
+        setErroForm((data.mensagem || data.message || 'Erro ao salvar o card de estudo.') + detalhe);
         return;
       }
 
