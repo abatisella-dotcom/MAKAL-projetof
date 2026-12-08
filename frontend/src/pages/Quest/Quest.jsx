@@ -258,7 +258,6 @@ function Quest() {
         </div>
 
 
-// Botoes de pesquisa, limpar e adicionar novo card
 
 
         <div className={styles.filtrosBotoes}>
