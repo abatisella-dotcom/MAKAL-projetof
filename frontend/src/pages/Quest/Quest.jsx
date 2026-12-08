@@ -210,7 +210,6 @@ function Quest() {
       <h1 className={styles.questTitulo}>Nossas Questões</h1>
 
 
-// Parte de pesquisa dos filtros
 
 
       {/* Sistema de Pesquisa / Filtros */}
@@ -281,7 +280,7 @@ function Quest() {
       {erro && <p className={styles.erroText}>{erro}</p>}
 
 
-// Carregando questões botão
+
 
 
       {loading ? (
@@ -304,7 +303,7 @@ function Quest() {
                     </p>
 
 
-            // Ver questão
+            
 
 
                     <button
