@@ -259,7 +259,7 @@ function Quest() {
         </div>
 
 
-/*Botoes de pesquisa, limpar e adicionar novo card*/
+// Botoes de pesquisa, limpar e adicionar novo card
 
 
         <div className={styles.filtrosBotoes}>
@@ -281,7 +281,7 @@ function Quest() {
       {erro && <p className={styles.erroText}>{erro}</p>}
 
 
-/*Carregando questões botão*/
+// Carregando questões botão
 
 
       {loading ? (
@@ -304,7 +304,7 @@ function Quest() {
                     </p>
 
 
-            /*Ver questão*/
+            // Ver questão
 
 
                     <button
@@ -328,7 +328,7 @@ function Quest() {
       )}
 
 
-      /*Novo card*/
+      // Novo card
 
 
       {modalAberto && (
@@ -348,7 +348,7 @@ function Quest() {
             </div>
 
 
-          /*Dentro de adicionar card*/
+          // Dentro de adicionar card
 
 
             <form onSubmit={handleCriarCard} className={styles.formCard}>
