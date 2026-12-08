@@ -1,5 +1,5 @@
 // componente principal da aplicacao web (fica em frontend/src/app.jsx)
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
 import Login from './pages/Login';
 import Home from './pages/Home/Home';
@@ -11,15 +11,7 @@ import './App.css';
 
 // controla se o usuario esta logado e mostra o menu + rotas das paginas
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-  // ao abrir o site, verifica se ja existe um token salvo no navegador
-  useEffect(() => {
-    const token = localStorage.getItem('jwt-token');
-    if (token) {
-      setIsAuthenticated(true);
-    }
-  }, []);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('jwt-token'));
 
   // marca o usuario como logado depois que o login da certo
   const handleLoginSuccess = () => {

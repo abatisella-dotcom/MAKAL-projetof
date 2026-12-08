@@ -1,5 +1,5 @@
 // pagina de detalhes de uma questao especifica (fica em frontend/src/pages/quest/questao.jsx)
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import styles from './Questao.module.css';
 import { API_URL as API } from '../../config/api';

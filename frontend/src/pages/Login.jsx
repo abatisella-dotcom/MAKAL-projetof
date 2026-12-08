@@ -1,5 +1,5 @@
 // tela de login da plataforma (fica em frontend/src/pages/login.jsx)
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 // recebe onLoginSuccess para avisar o app quando o usuario entrar
 export default function Login({ onLoginSuccess }) {
