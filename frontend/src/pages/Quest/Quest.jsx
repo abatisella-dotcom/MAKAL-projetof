@@ -209,6 +209,10 @@ function Quest() {
     <div className={styles.questContainer}>
       <h1 className={styles.questTitulo}>Nossas Questões</h1>
 
+
+// Parte de pesquisa dos filtros
+
+
       {/* Sistema de Pesquisa / Filtros */}
       <div className={styles.filtrosWrapper}>
         <div className={styles.filtrosContainer}>
@@ -253,6 +257,11 @@ function Quest() {
             onKeyDown={(e) => e.key === 'Enter' && handlePesquisar()}
           />
         </div>
+
+
+/*Botoes de pesquisa, limpar e adicionar novo card*/
+
+
         <div className={styles.filtrosBotoes}>
           <button className={styles.btnPesquisar} onClick={handlePesquisar}>
             Pesquisar
@@ -270,6 +279,10 @@ function Quest() {
 
       {sucessoMsg && <p className={styles.sucessoText}>{sucessoMsg}</p>}
       {erro && <p className={styles.erroText}>{erro}</p>}
+
+
+/*Carregando questões botão*/
+
 
       {loading ? (
         <p className={styles.loadingText}>⏳ Carregando questões...</p>
@@ -289,6 +302,11 @@ function Quest() {
                     <p className={styles.perguntaPreview}>
                       '{questao.enunciado ? questao.enunciado.substring(0, 60) + '...' : 'Prévia da questão...'}
                     </p>
+
+
+            /*Ver questão*/
+
+
                     <button
                       className={styles.btnVerQuestao}
                       onClick={() => handleVerQuestao(questao.id_pergunta)}
@@ -309,6 +327,10 @@ function Quest() {
         </>
       )}
 
+
+      /*Novo card*/
+
+
       {modalAberto && (
         <div className={styles.modalOverlay} onClick={handleFecharModal}>
           <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
@@ -324,6 +346,10 @@ function Quest() {
                 ✕
               </button>
             </div>
+
+
+          /*Dentro de adicionar card*/
+
 
             <form onSubmit={handleCriarCard} className={styles.formCard}>
               <div className={styles.formRow}>
