@@ -157,7 +157,7 @@ export default function QuestListScreen({
       ) : (
         <FlatList
           data={questoesFiltradas} // Dados já filtrados pela busca
-          keyExtractor={(item, idx) => String(item.id_pergunta || idx)} // ID único de cada item
+          keyExtractor={(item, idx) => String(item.id_pergunta ?? idx)} // ID único de cada item
           renderItem={renderItem} // Como desenhar cada item
           contentContainerStyle={styles.listContent}
           // Permite puxar a lista para baixo para recarregar os dados
@@ -166,6 +166,7 @@ export default function QuestListScreen({
               refreshing={refreshing}
               onRefresh={() => carregarQuestoes(true)}
               tintColor="#00826e"
+              colors={['#00826e']}
             />
           }
           // Mensagem exibida quando a lista filtrada fica vazia
@@ -245,6 +246,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   listContent: {
+    flexGrow: 1,
     paddingHorizontal: 16,
     paddingBottom: 24,
   },

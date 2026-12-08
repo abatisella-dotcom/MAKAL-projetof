@@ -46,9 +46,10 @@ titulo: { fontSize: 28, fontWeight: '800', color: COLORS.primary, marginBottom: 
 textoPrincipal: { fontSize: 16, lineHeight: 26, color: '#222222', marginBottom: 14 },
 textoSecundario: { fontSize: 15, lineHeight: 24, color: '#282828', marginBottom: 20 },
 actionsRow: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
-primaryBtn: { flex: 1, backgroundColor: COLORS.primaryDark, paddingVertical: 12, borderRadius: 10,
+primaryBtn: { flex: 1, minWidth: 130, backgroundColor: COLORS.primaryDark, paddingVertical: 12, borderRadius: 10,
 alignItems: 'center' },
-secondaryBtn: { flex: 1, backgroundColor: COLORS.surfaceLight, borderWidth: 1, borderColor: COLORS.primary,
+primaryBtnText: { color: '#ffffff', fontWeight: '700', fontSize: 14 },
+secondaryBtn: { flex: 1, minWidth: 130, backgroundColor: COLORS.surfaceLight, borderWidth: 1, borderColor: COLORS.primary,
 paddingVertical: 12, borderRadius: 10, alignItems: 'center' },
 secondaryBtnText: { color: COLORS.primaryDeep, fontWeight: '700', fontSize: 14 },
-})
+});

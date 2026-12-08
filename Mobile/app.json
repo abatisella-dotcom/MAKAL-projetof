@@ -12,4 +12,4 @@
     "ios": { "bundleIdentifier": "com.makalgroup.quest" },
     "web": { "bundler": "metro" }
   }
-}''
+}

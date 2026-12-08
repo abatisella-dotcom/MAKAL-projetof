@@ -47,7 +47,10 @@ export async function apiFetch(endpoint, options = {}, timeoutMs = 12000) {
       throw new Error('Tempo limite excedido ao conectar com o servidor.');
     }
     // Se não conseguiu nem alcançar o servidor (sem internet ou URL fora do ar)
-    if (error.message && error.message.includes('Failed to fetch')) {
+    if (
+      error.message &&
+      (error.message.includes('Failed to fetch') || error.message.includes('Network request failed'))
+    ) {
       throw new Error('Falha de conexão com a API em produção.');
     }
     // Repassa qualquer outro erro para a tela tratar

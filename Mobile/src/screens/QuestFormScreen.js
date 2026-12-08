@@ -9,6 +9,8 @@ import {
   ScrollView,
   ActivityIndicator,
   StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { apiFetch } from '../config/api';
 
@@ -89,7 +91,10 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       {/* Barra superior do formulário com botão Cancelar e título */}
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.cancelBtn} onPress={onCancel}>
@@ -101,7 +106,10 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
       </View>
 
       {/* ScrollView permite rolar o formulário inteiro para preencher todos os campos */}
-      <ScrollView contentContainerStyle={styles.form}>
+      <ScrollView
+        contentContainerStyle={styles.form}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Caixa vermelha caso aconteça algum erro ao enviar para o servidor */}
         {apiErro ? (
           <View style={styles.errorBox}>
@@ -241,7 +249,7 @@ export default function QuestFormScreen({ token, onCancel, onSaved }) {
           )}
         </TouchableOpacity>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
