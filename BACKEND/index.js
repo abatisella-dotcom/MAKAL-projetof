@@ -48,6 +48,7 @@ app.post('/login', async (req, res) => {
 
     try {
         // 1. Tenta validar na tabela usuario do Supabase/PostgreSQL
+        // onde fica salvo o usuario admin
         let userFromDb = null;
         try {
             userFromDb = await usuarioModel.buscarPorUsername(username);

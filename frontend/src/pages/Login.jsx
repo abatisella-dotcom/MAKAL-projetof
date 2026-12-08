@@ -24,7 +24,8 @@ export default function Login({ onLoginSuccess }) {
       });
 
       const data = await response.json();
-
+      
+// Local Storage
       if (data.auth) {
         localStorage.setItem('jwt-token', data.token);
         localStorage.setItem('jwt-username', data.username);

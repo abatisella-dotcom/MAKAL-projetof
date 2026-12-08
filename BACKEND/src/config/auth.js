@@ -32,6 +32,7 @@ function verificarToken(req, res, next) {
 }
 
 // bloqueia a rota se o usuario logado nao for admin
+// cria o token e verifica o admin
 function verificarAdmin(req, res, next) {
     verificarToken(req, res, () => {
         if (req.role !== 'admin') {
